@@ -1,260 +1,578 @@
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Film Tracker</title>
+
+<title>My Film Tracker - Max</title>
+
 <style>
-* { box-sizing: border-box; }
+
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  background: #101827;
-  color: #f4f7fb;
+  background: #10091B;
+  color: #f4f0f8;
   font-family: Arial, sans-serif;
 }
-header {
-  background: #18263c;
-  padding: 28px 16px;
-  text-align: center;
+
+/* BANNER CINEMATOGRAFICO */
+
+.cinema-header {
+  width: 100%;
+  height: clamp(150px, 20vw, 330px);
+
+  background-color: #10091B;
+  background-image: url("cinema-banner.webp.png");
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+
+  border-bottom: 3px solid #A51D36;
 }
-h1 { margin: 0; color: #60a5fa; }
-header p { color: #b9c8da; }
-main { max-width: 900px; margin: auto; padding: 20px; }
+
+/* CONTENUTO PRINCIPALE */
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 25px 20px;
+}
+
+/* SEZIONI */
+
 section {
-  background: #1b2a40;
-  padding: 20px;
+  background: #21142F;
+  padding: 24px;
   border-radius: 14px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
+
+  border: 1px solid #402750;
+  box-shadow: 0 5px 18px rgba(0,0,0,0.25);
 }
+
+h2 {
+  margin-top: 0;
+  color: #ffffff;
+  font-size: 23px;
+}
+
+/* CAMPI */
+
 input, select, button {
   padding: 12px;
   border-radius: 8px;
-  border: 1px solid #53647b;
+  border: 1px solid #654A75;
   font-size: 15px;
 }
+
 input, select {
-  background: #101827;
+  background: #140C20;
   color: white;
   width: 100%;
-  margin: 6px 0;
+  margin: 7px 0 12px;
 }
+
+input:focus, select:focus {
+  outline: 2px solid #C51E36;
+}
+
+/* PULSANTI */
+
 button {
-  background: #2563eb;
+  background: #A51D36;
   color: white;
   border: none;
   cursor: pointer;
+  font-weight: bold;
 }
-button:hover { background: #1d4ed8; }
-.row { display: flex; gap: 10px; flex-wrap: wrap; }
-.row > * { flex: 1; }
+
+button:hover {
+  background: #C51E36;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.row > * {
+  flex: 1;
+  min-width: 180px;
+}
+
+/* SCHEDE FILM */
+
 .card {
-  background: #263852;
-  padding: 16px;
-  margin: 12px 0;
+  background: #301C42;
+  padding: 18px;
+  margin: 14px 0;
   border-radius: 10px;
+
+  border-left: 4px solid #C51E36;
 }
-.card h3 { margin: 0 0 8px; }
-.card p { color: #c7d2e2; }
-.actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.done { background: #16835d; }
-.delete { background: #a33542; }
-small { color: #aebed0; }
+
+.card h3 {
+  margin: 0 0 10px;
+  color: #ffffff;
+}
+
+.card p {
+  color: #D7CBE1;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.done {
+  background: #16835D;
+}
+
+.done:hover {
+  background: #126D4E;
+}
+
+.delete {
+  background: #8B2336;
+}
+
+.delete:hover {
+  background: #B52B45;
+}
+
+small {
+  color: #BFAFD0;
+}
+
+/* SMARTPHONE */
+
+@media (max-width: 600px) {
+
+  .cinema-header {
+    height: 170px;
+    background-size: cover;
+    background-position: center;
+  }
+
+  main {
+    padding: 14px;
+  }
+
+  section {
+    padding: 18px;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+
+  .row {
+    flex-direction: column;
+  }
+
+  .row > * {
+    width: 100%;
+  }
+
+}
+
 </style>
+
 </head>
+
 <body>
 
-<header>
-  <h1>🎬 My Film Tracker</h1>
-  <p>La tua lista intelligente di film da vedere</p>
+<!-- BANNER CON TITOLO E FIRMA GIA' PRESENTI NELL'IMMAGINE -->
+
+<header class="cinema-header"
+        role="img"
+        aria-label="My Film Tracker, archivio cinematografico personale di Max">
 </header>
 
 <main>
 
 <section>
-  <h2>➕ Aggiungi un film</h2>
-  <form id="filmForm">
-    <label for="titolo">Titolo del film</label>
-    <input id="titolo" required placeholder="Inserisci il titolo">
 
-    <label for="data">Data di uscita prevista</label>
-    <input id="data" type="date">
+<h2>🎬 Aggiungi un film</h2>
 
-    <label for="note">Note</label>
-    <input id="note" placeholder="Trailer, piattaforma, informazioni...">
+<form id="filmForm">
 
-    <button type="submit">Aggiungi alla lista</button>
-  </form>
+<label for="titolo">Titolo del film</label>
+<input
+  id="titolo"
+  required
+  placeholder="Inserisci il titolo del film">
+
+<label for="data">Data di uscita prevista</label>
+<input
+  id="data"
+  type="date">
+
+<label for="note">Note</label>
+<input
+  id="note"
+  placeholder="Trailer, piattaforma, informazioni...">
+
+<button type="submit">
+  + Aggiungi alla lista
+</button>
+
+</form>
+
 </section>
 
 <section>
-  <h2>🔎 Filtra la tua lista</h2>
-  <div class="row">
-    <select id="filtroStato">
-      <option value="attesa">Da vedere</option>
-      <option value="tutti">Tutti</option>
-      <option value="visti">Visti / Acquisiti</option>
-    </select>
 
-    <select id="filtroPeriodo">
-      <option value="tutti">Qualsiasi periodo</option>
-      <option value="mese">Questo mese</option>
-      <option value="settimana">Questa settimana</option>
-    </select>
-  </div>
+<h2>🔎 Filtra la tua lista</h2>
+
+<div class="row">
+
+<select id="filtroStato">
+
+<option value="attesa">Da vedere</option>
+<option value="tutti">Tutti</option>
+<option value="visti">Visti / Acquisiti</option>
+
+</select>
+
+<select id="filtroPeriodo">
+
+<option value="tutti">Qualsiasi periodo</option>
+<option value="mese">Questo mese</option>
+<option value="settimana">Questa settimana</option>
+
+</select>
+
+</div>
+
 </section>
 
 <section>
-  <h2>🍿 I miei film</h2>
-  <p id="conteggio"></p>
-  <div id="elenco"></div>
+
+<h2>🍿 I miei film</h2>
+
+<p id="conteggio"></p>
+
+<div id="elenco"></div>
+
 </section>
 
 </main>
 
 <script>
+
+/* ARCHIVIO LOCALE */
+
 const KEY = "myFilmTrackerV1";
+
 let film = [];
 
 try {
-  const dati = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+  const dati = JSON.parse(
+    localStorage.getItem(KEY) || "[]"
+  );
+
   film = Array.isArray(dati) ? dati : [];
+
 } catch {
+
   film = [];
+
 }
 
 const form = document.getElementById("filmForm");
+
 const elenco = document.getElementById("elenco");
+
 const stato = document.getElementById("filtroStato");
+
 const periodo = document.getElementById("filtroPeriodo");
 
+
+/* SALVATAGGIO */
+
 function salva() {
-  localStorage.setItem(KEY, JSON.stringify(film));
+
+  localStorage.setItem(
+    KEY,
+    JSON.stringify(film)
+  );
+
 }
+
+
+/* CREAZIONE ELEMENTI */
 
 function creaElemento(tag, testo) {
+
   const elemento = document.createElement(tag);
+
   elemento.textContent = testo;
+
   return elemento;
+
 }
+
+
+/* GESTIONE DATE */
 
 function dataLocale(valore) {
+
   if (!valore) return null;
+
   const parti = valore.split("-").map(Number);
-  return new Date(parti[0], parti[1] - 1, parti[2]);
+
+  return new Date(
+    parti[0],
+    parti[1] - 1,
+    parti[2]
+  );
+
 }
 
+
+/* FILTRI TEMPORALI */
+
 function nelPeriodo(f) {
+
   if (periodo.value === "tutti") return true;
+
   if (!f.data) return false;
 
   const oggi = new Date();
+
   oggi.setHours(0, 0, 0, 0);
+
   const uscita = dataLocale(f.data);
 
   if (periodo.value === "mese") {
-    return uscita.getMonth() === oggi.getMonth() &&
-           uscita.getFullYear() === oggi.getFullYear();
+
+    return (
+      uscita.getMonth() === oggi.getMonth() &&
+      uscita.getFullYear() === oggi.getFullYear()
+    );
+
   }
 
   const giorno = (oggi.getDay() + 6) % 7;
-  const lunedi = new Date(oggi);
-  lunedi.setDate(oggi.getDate() - giorno);
-  const domenica = new Date(lunedi);
-  domenica.setDate(lunedi.getDate() + 7);
 
-  return uscita >= lunedi && uscita < domenica;
+  const lunedi = new Date(oggi);
+
+  lunedi.setDate(
+    oggi.getDate() - giorno
+  );
+
+  const domenica = new Date(lunedi);
+
+  domenica.setDate(
+    lunedi.getDate() + 7
+  );
+
+  return (
+    uscita >= lunedi &&
+    uscita < domenica
+  );
+
 }
 
+
+/* VISUALIZZAZIONE FILM */
+
 function mostra() {
+
   elenco.replaceChildren();
 
   const filtrati = film.filter(f => {
+
     const statoOk =
       stato.value === "tutti" ||
       (stato.value === "visti" && f.visto) ||
       (stato.value === "attesa" && !f.visto);
 
     return statoOk && nelPeriodo(f);
+
   });
 
   filtrati.sort((a, b) =>
-    (a.data || "9999").localeCompare(b.data || "9999")
+    (a.data || "9999").localeCompare(
+      b.data || "9999"
+    )
   );
 
   document.getElementById("conteggio").textContent =
     filtrati.length + " film visualizzati";
 
   if (!filtrati.length) {
-    elenco.appendChild(creaElemento("p", "Nessun film da mostrare."));
+
+    elenco.appendChild(
+      creaElemento(
+        "p",
+        "Nessun film da mostrare."
+      )
+    );
+
     return;
+
   }
 
   filtrati.forEach(f => {
+
     const card = document.createElement("div");
+
     card.className = "card";
 
-    card.appendChild(creaElemento("h3", f.titolo));
+    card.appendChild(
+      creaElemento("h3", f.titolo)
+    );
 
     const data = f.data
       ? dataLocale(f.data).toLocaleDateString("it-IT")
       : "Da definire";
 
-    card.appendChild(creaElemento("p", "📅 Uscita: " + data));
-    card.appendChild(creaElemento("p", "📝 " + (f.note || "Nessuna nota")));
-    card.appendChild(creaElemento("p",
-      f.visto ? "✅ Visto / Acquisito" : "🔴 In attesa"
-    ));
+    card.appendChild(
+      creaElemento(
+        "p",
+        "📅 Uscita: " + data
+      )
+    );
+
+    card.appendChild(
+      creaElemento(
+        "p",
+        "📝 " + (f.note || "Nessuna nota")
+      )
+    );
+
+    card.appendChild(
+      creaElemento(
+        "p",
+        f.visto
+          ? "✅ Visto / Acquisito"
+          : "🔴 In attesa"
+      )
+    );
 
     const azioni = document.createElement("div");
+
     azioni.className = "actions";
 
-    const completa = creaElemento("button",
-      f.visto ? "Ripristina" : "✅ Visto / Acquisito"
+    /* PULSANTE COMPLETAMENTO */
+
+    const completa = creaElemento(
+      "button",
+      f.visto
+        ? "Ripristina"
+        : "✅ Visto / Acquisito"
     );
+
     completa.className = "done";
+
     completa.addEventListener("click", () => {
+
       f.visto = !f.visto;
+
       salva();
+
       mostra();
+
     });
 
-    const elimina = creaElemento("button", "🗑️ Elimina");
+    /* PULSANTE ELIMINAZIONE */
+
+    const elimina = creaElemento(
+      "button",
+      "🗑️ Elimina"
+    );
+
     elimina.className = "delete";
+
     elimina.addEventListener("click", () => {
-      if (!confirm("Eliminare definitivamente questo film?")) return;
-      film = film.filter(x => x.id !== f.id);
+
+      if (!confirm(
+        "Eliminare definitivamente questo film?"
+      )) return;
+
+      film = film.filter(
+        x => x.id !== f.id
+      );
+
       salva();
+
       mostra();
+
     });
 
-    azioni.append(completa, elimina);
+    azioni.append(
+      completa,
+      elimina
+    );
+
     card.appendChild(azioni);
+
     elenco.appendChild(card);
+
   });
+
 }
 
+
+/* AGGIUNTA FILM */
+
 form.addEventListener("submit", e => {
+
   e.preventDefault();
 
-  const titolo = document.getElementById("titolo").value.trim();
+  const titolo = document
+    .getElementById("titolo")
+    .value
+    .trim();
+
   if (!titolo) return;
 
   film.push({
+
     id: crypto.randomUUID(),
+
     titolo,
+
     data: document.getElementById("data").value,
+
     note: document.getElementById("note").value.trim(),
+
     visto: false
+
   });
 
   salva();
+
   form.reset();
+
   mostra();
+
 });
 
+
+/* AGGIORNAMENTO FILTRI */
+
 stato.addEventListener("change", mostra);
+
 periodo.addEventListener("change", mostra);
+
+
+/* AVVIO */
+
 mostra();
+
 </script>
 
 </body>
