@@ -1,17 +1,22 @@
-name: My Film Tracker - TMDB
+name: My Film Tracker - Aggiornamento film
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 7 * * *"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  test-tmdb:
+  update-movies:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Verifica collegamento TMDB
+      - name: Scarica repository
+        uses: actions/checkout@v4
+
+      - name: Aggiorna catalogo TMDB
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
@@ -20,32 +25,155 @@ jobs:
           import json
           import urllib.request
           import urllib.parse
+          from datetime import datetime, timezone
 
-          key = os.environ.get("TMDB_API_KEY", "")
+          KEY = os.environ.get("TMDB_API_KEY")
 
-          if not key:
-              raise SystemExit("ERRORE: chiave TMDB non configurata.")
+          if not KEY:
+              raise SystemExit("Chiave TMDB mancante")
 
-          params = urllib.parse.urlencode({
-              "api_key": key,
-              "query": "The Matrix",
-              "language": "it-IT"
-          })
+          FILE = "films.json"
 
-          url = "https://api.themoviedb.org/3/search/movie?" + params
+          with open(FILE, encoding="utf-8") as f:
+              catalog = json.load(f)
 
-          try:
-              with urllib.request.urlopen(url, timeout=20) as response:
-                  data = json.load(response)
+          movies = catalog.get("movies", [])
 
-              if not data.get("results"):
-                  raise RuntimeError("Nessun film trovato.")
+          def tmdb(endpoint):
+              params = urllib.parse.urlencode({
+                  "api_key": KEY,
+                  "language": "it-IT"
+              })
 
-              print("Collegamento TMDB riuscito!")
-              print("Film trovato:", data["results"][0]["title"])
-
-          except Exception as error:
-              raise SystemExit(
-                  "Verifica TMDB non riuscita: " + str(error)
+              url = (
+                  "https://api.themoviedb.org/3/"
+                  + endpoint
+                  + "?"
+                  + params
               )
+
+              req = urllib.request.Request(
+                  url,
+                  headers={"Accept": "application/json"}
+              )
+
+              with urllib.request.urlopen(
+                  req, timeout=30
+              ) as response:
+                  return json.load(response)
+
+          today = datetime.now(
+              timezone.utc
+          ).date().isoformat()
+
+          for movie in movies:
+              movie_id = movie.get("tmdbId")
+
+              if not movie_id:
+                  continue
+
+              details = tmdb(
+                  f"movie/{int(movie_id)}"
+              )
+
+              providers = tmdb(
+                  f"movie/{int(movie_id)}/watch/providers"
+              )
+
+              italy = providers.get(
+                  "results", {}
+              ).get("IT", {})
+
+              movie["title"] = details.get(
+                  "title", movie.get("title", "")
+              )
+
+              movie["releaseDate"] = details.get(
+                  "release_date", ""
+              )
+
+              movie["poster"] = (
+                  "https://image.tmdb.org/t/p/w500"
+                  + details["poster_path"]
+                  if details.get("poster_path")
+                  else ""
+              )
+
+              availability = {}
+
+              for category in (
+                  "flatrate", "free", "ads",
+                  "rent", "buy"
+              ):
+                  availability[category] = [
+                      p["provider_name"]
+                      for p in italy.get(category, [])
+                  ]
+
+              previous = movie.get(
+                  "availability", {}
+              )
+
+              previous_providers = {
+                  (category, provider)
+                  for category, names in previous.items()
+                  for provider in names
+              }
+
+              current_providers = {
+                  (category, provider)
+                  for category, names in availability.items()
+                  for provider in names
+              }
+
+              history = movie.setdefault(
+                  "availabilityHistory", []
+              )
+
+              for category, provider in sorted(
+                  current_providers - previous_providers
+              ):
+                  history.append({
+                      "detectedOn": today,
+                      "type": category,
+                      "provider": provider
+                  })
+
+              movie["availability"] = availability
+              movie["lastChecked"] = today
+
+              print(
+                  "Aggiornato:",
+                  movie["title"]
+              )
+
+          catalog["lastUpdated"] = today
+
+          with open(
+              FILE, "w", encoding="utf-8"
+          ) as f:
+              json.dump(
+                  catalog,
+                  f,
+                  ensure_ascii=False,
+                  indent=2
+              )
+
+          print(
+              "Film elaborati:",
+              len(movies)
+          )
           PY
+
+      - name: Salva aggiornamenti
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add films.json
+
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica da salvare"
+          else
+            git commit -m "Aggiornamento catalogo film"
+            git push
+          fi
