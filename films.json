@@ -2,10 +2,22 @@
   "version": 1,
   "country": "IT",
   "language": "it-IT",
-  "lastUpdated": null,
+  "lastUpdated": "2026-12-29",
   "movies": [
     {
-      "tmdbId": 1297467
+      "tmdbId": 1297467,
+      "title": "The Exorcist - I martiri",
+      "releaseDate": "2027-03-10",
+      "poster": "https://image.tmdb.org/t/p/w500/12wPeK1ygpcEdgNiOXrLfB5VZ0e.jpg",
+      "availabilityHistory": [],
+      "availability": {
+        "flatrate": [],
+        "free": [],
+        "ads": [],
+        "rent": [],
+        "buy": []
+      },
+      "lastChecked": "2026-12-29"
     }
   ]
 }
