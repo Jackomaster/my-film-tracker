@@ -1,0 +1,51 @@
+name: My Film Tracker - TMDB
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-tmdb:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verifica collegamento TMDB
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import json
+          import urllib.request
+          import urllib.parse
+
+          key = os.environ.get("TMDB_API_KEY", "")
+
+          if not key:
+              raise SystemExit("ERRORE: chiave TMDB non configurata.")
+
+          params = urllib.parse.urlencode({
+              "api_key": key,
+              "query": "The Matrix",
+              "language": "it-IT"
+          })
+
+          url = "https://api.themoviedb.org/3/search/movie?" + params
+
+          try:
+              with urllib.request.urlopen(url, timeout=20) as response:
+                  data = json.load(response)
+
+              if not data.get("results"):
+                  raise RuntimeError("Nessun film trovato.")
+
+              print("Collegamento TMDB riuscito!")
+              print("Film trovato:", data["results"][0]["title"])
+
+          except Exception as error:
+              raise SystemExit(
+                  "Verifica TMDB non riuscita: " + str(error)
+              )
+          PY
