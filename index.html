@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Film Tracker</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #101827;
+  color: #f4f7fb;
+  font-family: Arial, sans-serif;
+}
+header {
+  background: #18263c;
+  padding: 28px 16px;
+  text-align: center;
+}
+h1 { margin: 0; color: #60a5fa; }
+header p { color: #b9c8da; }
+main { max-width: 900px; margin: auto; padding: 20px; }
+section {
+  background: #1b2a40;
+  padding: 20px;
+  border-radius: 14px;
+  margin-bottom: 20px;
+}
+input, select, button {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #53647b;
+  font-size: 15px;
+}
+input, select {
+  background: #101827;
+  color: white;
+  width: 100%;
+  margin: 6px 0;
+}
+button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+button:hover { background: #1d4ed8; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > * { flex: 1; }
+.card {
+  background: #263852;
+  padding: 16px;
+  margin: 12px 0;
+  border-radius: 10px;
+}
+.card h3 { margin: 0 0 8px; }
+.card p { color: #c7d2e2; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.done { background: #16835d; }
+.delete { background: #a33542; }
+small { color: #aebed0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎬 My Film Tracker</h1>
+  <p>La tua lista intelligente di film da vedere</p>
+</header>
+
+<main>
+
+<section>
+  <h2>➕ Aggiungi un film</h2>
+  <form id="filmForm">
+    <label for="titolo">Titolo del film</label>
+    <input id="titolo" required placeholder="Inserisci il titolo">
+
+    <label for="data">Data di uscita prevista</label>
+    <input id="data" type="date">
+
+    <label for="note">Note</label>
+    <input id="note" placeholder="Trailer, piattaforma, informazioni...">
+
+    <button type="submit">Aggiungi alla lista</button>
+  </form>
+</section>
+
+<section>
+  <h2>🔎 Filtra la tua lista</h2>
+  <div class="row">
+    <select id="filtroStato">
+      <option value="attesa">Da vedere</option>
+      <option value="tutti">Tutti</option>
+      <option value="visti">Visti / Acquisiti</option>
+    </select>
+
+    <select id="filtroPeriodo">
+      <option value="tutti">Qualsiasi periodo</option>
+      <option value="mese">Questo mese</option>
+      <option value="settimana">Questa settimana</option>
+    </select>
+  </div>
+</section>
+
+<section>
+  <h2>🍿 I miei film</h2>
+  <p id="conteggio"></p>
+  <div id="elenco"></div>
+</section>
+
+</main>
+
+<script>
+const KEY = "myFilmTrackerV1";
+let film = [];
+
+try {
+  const dati = JSON.parse(localStorage.getItem(KEY) || "[]");
+  film = Array.isArray(dati) ? dati : [];
+} catch {
+  film = [];
+}
+
+const form = document.getElementById("filmForm");
+const elenco = document.getElementById("elenco");
+const stato = document.getElementById("filtroStato");
+const periodo = document.getElementById("filtroPeriodo");
+
+function salva() {
+  localStorage.setItem(KEY, JSON.stringify(film));
+}
+
+function creaElemento(tag, testo) {
+  const elemento = document.createElement(tag);
+  elemento.textContent = testo;
+  return elemento;
+}
+
+function dataLocale(valore) {
+  if (!valore) return null;
+  const parti = valore.split("-").map(Number);
+  return new Date(parti[0], parti[1] - 1, parti[2]);
+}
+
+function nelPeriodo(f) {
+  if (periodo.value === "tutti") return true;
+  if (!f.data) return false;
+
+  const oggi = new Date();
+  oggi.setHours(0, 0, 0, 0);
+  const uscita = dataLocale(f.data);
+
+  if (periodo.value === "mese") {
+    return uscita.getMonth() === oggi.getMonth() &&
+           uscita.getFullYear() === oggi.getFullYear();
+  }
+
+  const giorno = (oggi.getDay() + 6) % 7;
+  const lunedi = new Date(oggi);
+  lunedi.setDate(oggi.getDate() - giorno);
+  const domenica = new Date(lunedi);
+  domenica.setDate(lunedi.getDate() + 7);
+
+  return uscita >= lunedi && uscita < domenica;
+}
+
+function mostra() {
+  elenco.replaceChildren();
+
+  const filtrati = film.filter(f => {
+    const statoOk =
+      stato.value === "tutti" ||
+      (stato.value === "visti" && f.visto) ||
+      (stato.value === "attesa" && !f.visto);
+
+    return statoOk && nelPeriodo(f);
+  });
+
+  filtrati.sort((a, b) =>
+    (a.data || "9999").localeCompare(b.data || "9999")
+  );
+
+  document.getElementById("conteggio").textContent =
+    filtrati.length + " film visualizzati";
+
+  if (!filtrati.length) {
+    elenco.appendChild(creaElemento("p", "Nessun film da mostrare."));
+    return;
+  }
+
+  filtrati.forEach(f => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.appendChild(creaElemento("h3", f.titolo));
+
+    const data = f.data
+      ? dataLocale(f.data).toLocaleDateString("it-IT")
+      : "Da definire";
+
+    card.appendChild(creaElemento("p", "📅 Uscita: " + data));
+    card.appendChild(creaElemento("p", "📝 " + (f.note || "Nessuna nota")));
+    card.appendChild(creaElemento("p",
+      f.visto ? "✅ Visto / Acquisito" : "🔴 In attesa"
+    ));
+
+    const azioni = document.createElement("div");
+    azioni.className = "actions";
+
+    const completa = creaElemento("button",
+      f.visto ? "Ripristina" : "✅ Visto / Acquisito"
+    );
+    completa.className = "done";
+    completa.addEventListener("click", () => {
+      f.visto = !f.visto;
+      salva();
+      mostra();
+    });
+
+    const elimina = creaElemento("button", "🗑️ Elimina");
+    elimina.className = "delete";
+    elimina.addEventListener("click", () => {
+      if (!confirm("Eliminare definitivamente questo film?")) return;
+      film = film.filter(x => x.id !== f.id);
+      salva();
+      mostra();
+    });
+
+    azioni.append(completa, elimina);
+    card.appendChild(azioni);
+    elenco.appendChild(card);
+  });
+}
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+
+  const titolo = document.getElementById("titolo").value.trim();
+  if (!titolo) return;
+
+  film.push({
+    id: crypto.randomUUID(),
+    titolo,
+    data: document.getElementById("data").value,
+    note: document.getElementById("note").value.trim(),
+    visto: false
+  });
+
+  salva();
+  form.reset();
+  mostra();
+});
+
+stato.addEventListener("change", mostra);
+periodo.addEventListener("change", mostra);
+mostra();
+</script>
+
+</body>
+</html>
