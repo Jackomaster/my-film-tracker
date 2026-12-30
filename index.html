@@ -467,7 +467,7 @@ details>summary {
 </div>
 </div>
 <p class="muted small">
-     Le date del mese indicano il primo rilevamento della disponibilità, non necessariamente la data ufficiale di uscita digitale. I titoli senza storico potrebbero non comparire nel filtro mensile.
+     Le date indicano il primo rilevamento effettuato da questa app sul dispositivo, non la data ufficiale di uscita digitale. Per vedere tutti i titoli scegli “Tutti i film”.
     </p>
 <p aria-live="polite" class="notice" id="status">
      Caricamento catalogo...
@@ -692,6 +692,7 @@ async function loadCloud() {
     cloudRows = new Map(films.map(f => [f.id, JSON.stringify(f)]));
     localStorage.setItem(KEY, JSON.stringify(films));
     render();
+    refreshStreaming();
     cloudStatus('☁️ ' + films.length + ' film sincronizzati.');
     $('syncImport').hidden = !JSON.parse(localStorage.getItem(LOCAL_BACKUP) || '[]').length;
 }
@@ -840,6 +841,79 @@ const getMovie = f => catalog.find(m => Number(m.tmdbId) === Number(f.tmdbId) &&
 const offers = m => { if (!m || !m.availability)
     return []; const labels = { flatrate: 'Abbonamento', free: 'Gratuito', ads: 'Con pubblicità', rent: 'Noleggio', buy: 'Acquisto digitale' }; return Object.entries(labels).flatMap(([k, label]) => (Array.isArray(m.availability[k]) ? m.availability[k] : []).map(p => label + ': ' + p)); };
 const history = m => Array.isArray(m?.availabilityHistory) ? m.availabilityHistory : [];
+
+// Disponibilita streaming Italia: cache locale, dati aggiornati tramite Supabase.
+const STREAM_URL = 'https://ozzwfuhcdlczdikvthkw.supabase.co/functions/v1/streaming-italia';
+const STREAM_KEY = 'filmaxStreamingItaliaV1';
+const STREAM_TTL = 6 * 60 * 60 * 1000;
+let streamCache = {};
+try { streamCache = JSON.parse(localStorage.getItem(STREAM_KEY) || '{}') || {}; } catch { streamCache = {}; }
+let streamRunning = false;
+const streamId = f => (f.mediaType === 'tv' ? 'tv:' : 'movie:') + String(f.tmdbId || '');
+const streamEntry = f => f.tmdbId ? streamCache[streamId(f)] : null;
+const streamOffers = f => {
+  const entry = streamEntry(f);
+  if (!entry || !entry.checkedAt || entry.error) return [];
+  const a = entry.availability || {};
+  const labels = {flatrate:'Abbonamento',free:'Gratuito',ads:'Con pubblicità',rent:'Noleggio',buy:'Acquisto digitale'};
+  return Object.entries(labels).flatMap(([key,label]) =>
+    (Array.isArray(a[key]) ? a[key] : []).map(name => label + ': ' + name));
+};
+function streamingLine(f) {
+  if (!f.tmdbId) return '📺 Streaming Italia: ID TMDB mancante, seleziona il titolo dalla ricerca.';
+  const item = streamEntry(f);
+  if (!item || !item.checkedAt) return '📺 Streaming Italia: controllo in attesa...';
+  if (item.error) return '⚠️ Streaming Italia: controllo non riuscito.';
+  const list = streamOffers(f);
+  return list.length ? '📺 Streaming Italia: ' + list.join(' · ') : '📺 Streaming Italia: nessuna offerta rilevata (ultimo controllo).';
+}
+function liveInPeriod(f, mode) {
+  if (mode === 'tutti') return true;
+  if (mode === 'disponibili') return streamOffers(f).length > 0;
+  const item = streamEntry(f);
+  if (!item?.firstSeen || !streamOffers(f).length) return false;
+  const d = localDate(item.firstSeen);
+  if (!d) return false;
+  const now = new Date();
+  if (mode === 'mese') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  const monday = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+  const end = new Date(monday); end.setDate(end.getDate() + 7);
+  return d >= monday && d < end;
+}
+async function refreshStreaming() {
+  if (streamRunning || !PUBLIC_KEY.startsWith('sb_publishable_')) return;
+  streamRunning = true;
+  try {
+    const unique = new Map();
+    films.forEach(f => { if (Number.isSafeInteger(Number(f.tmdbId)) && Number(f.tmdbId) > 0) unique.set(streamId(f),f); });
+    const pending = [...unique.values()].filter(f => !streamEntry(f)?.checkedAt || Date.now() - new Date(streamEntry(f).checkedAt).getTime() > STREAM_TTL);
+    // Tre richieste alla volta, per non sovraccaricare la funzione.
+    let cursor = 0;
+    async function worker() {
+      while (cursor < pending.length) {
+        const f = pending[cursor++];
+        const id = streamId(f);
+        try {
+          const res = await fetch(STREAM_URL, {method:'POST',headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY},body:JSON.stringify({tmdbId:Number(f.tmdbId),mediaType:f.mediaType === 'tv' ? 'tv':'movie'})});
+          if (!res.ok) throw Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data.country !== 'IT' || !data.availability) throw Error('Risposta non valida');
+          const available = Object.values(data.availability).some(v => Array.isArray(v) && v.length);
+          const previous = streamCache[id] || {};
+          streamCache[id] = {availability:data.availability,checkedAt:data.checkedAt || new Date().toISOString(),firstSeen:previous.firstSeen || (available ? new Date().toISOString().slice(0,10):null)};
+          localStorage.setItem(STREAM_KEY,JSON.stringify(streamCache));
+        } catch(e) {
+          // Mantiene eventuali dati precedenti; un errore non equivale a non disponibile.
+          if (!streamCache[id]?.checkedAt) streamCache[id] = {error:true};
+        }
+        render();
+      }
+    }
+    await Promise.all(Array.from({length:Math.min(3,pending.length)},worker));
+  } finally {streamRunning=false;}
+}
+
 function inPeriod(m) { const mode = $('filtroPeriodo').value; if (mode === 'tutti')
     return true; const now = new Date(); now.setHours(0, 0, 0, 0); const monday = new Date(now); monday.setDate(now.getDate() - (now.getDay() + 6) % 7); return history(m).some(h => { const d = localDate(h.detectedOn); if (!d)
     return false; if (mode === 'mese')
@@ -857,7 +931,7 @@ function openDetails(f, m) { const box = $('modalContent'); box.replaceChildren(
     im.alt = 'Locandina';
     im.style.cursor = 'zoom-in'; im.onclick = () => openPoster(pic, f.titolo);
     box.append(im);
-} const h = el('h2', f.titolo); h.id = 'modalTitle'; box.append(h, el('p', 'Uscita cinema: ' + format(m?.releaseDate || f.data)), el('h3', 'Trama'), el('p', f.overview || m?.overview || 'Descrizione non disponibile per questo film.')); const avail = offers(m); box.append(el('h3', 'Disponibilità in Italia'), el('p', avail.length ? avail.join(' · ') : 'Non ancora rilevata nel catalogo.')); addTorrentCheck(box, f); box.append(el('h3', 'Note personali'), el('p', f.note || 'Nessuna nota')); $('filmModal').classList.add('open'); }
+} const h = el('h2', f.titolo); h.id = 'modalTitle'; box.append(h, el('p', 'Uscita cinema: ' + format(m?.releaseDate || f.data)), el('h3', 'Trama'), el('p', f.overview || m?.overview || 'Descrizione non disponibile per questo film.')); const avail = offers(m); box.append(el('h3', 'Streaming in Italia'), el('p', streamingLine(f)), el('p', 'Fonte: TMDB / JustWatch · dati riferiti all’Italia.')); addTorrentCheck(box, f); box.append(el('h3', 'Note personali'), el('p', f.note || 'Nessuna nota')); $('filmModal').classList.add('open'); }
   // Ricerca conservativa: soltanto opere con licenza aperta esplicita su Internet Archive.
   // Non equivale a monitorare tutti i torrent presenti su Internet.
   const TORRENT_CACHE_KEY = 'filmaxLegalTorrentChecksV1';
@@ -917,7 +991,7 @@ $('filmModal').onclick = e => { if (e.target === $('filmModal'))
 document.addEventListener('keydown', e => { if (e.key === 'Escape')
     $('closeModal').click(); });
 document.querySelectorAll('#listTabs button').forEach(b => b.onclick = () => { activeList = b.dataset.list; document.querySelectorAll('#listTabs button').forEach(x => x.classList.toggle('active', x === b)); render(); });
-function render() { const list = $('elenco'); list.replaceChildren(); const mode = $('filtroStato').value, period = $('filtroPeriodo').value; const selected = films.filter(f => { const m = getMovie(f); const matchList = activeList === 'old' ? !!f.visto : !f.visto && (activeList === 'all' || listsOf(f).includes(activeList)); const matchState = activeList === 'old' || mode === 'tutti' || mode === 'attesa' && !f.visto || mode === 'visti' && f.visto; const matchPeriod = period === 'tutti' || period === 'disponibili' && offers(m).length > 0 || period !== 'disponibili' && inPeriod(m); return matchList && matchState && (activeList === 'old' || matchPeriod) && ($('filtroTipo').value === 'all' || (f.mediaType || 'movie') === $('filtroTipo').value); }); $('conteggio').textContent = selected.length + ' film visualizzati'; if (!selected.length) {
+function render() { const list = $('elenco'); list.replaceChildren(); const mode = $('filtroStato').value, period = $('filtroPeriodo').value; const selected = films.filter(f => { const m = getMovie(f); const matchList = activeList === 'old' ? !!f.visto : !f.visto && (activeList === 'all' || listsOf(f).includes(activeList)); const matchState = activeList === 'old' || mode === 'tutti' || mode === 'attesa' && !f.visto || mode === 'visti' && f.visto; const matchPeriod = liveInPeriod(f, period); return matchList && matchState && (activeList === 'old' || matchPeriod) && ($('filtroTipo').value === 'all' || (f.mediaType || 'movie') === $('filtroTipo').value); }); $('conteggio').textContent = selected.length + ' film visualizzati'; if (!selected.length) {
     list.append(el('p', 'Nessun film corrisponde ai filtri selezionati. Puoi scegliere “Tutti i film” per vedere anche quelli senza una disponibilità digitale rilevata.'));
     return;
 } selected.forEach(f => { const m = getMovie(f), card = el('article'), info = el('div'); card.className = 'card'; info.className = 'info'; const poster = m?.poster || f.poster; if (poster) {
@@ -937,8 +1011,7 @@ else {
     placeholder.style.display = 'grid';
     placeholder.style.placeItems = 'center';
     card.append(placeholder);
-} info.append(el('h3', f.titolo), el('p', '📅 Uscita cinema: ' + format(m?.releaseDate || f.data)), el('p', f.visto ? '✅ Visto · OLD' : '🔴 Da vedere')); const availability = offers(m);  if(availability.length) info.append(el('p','🟢 Disponibile online')); info.append(el('p', availability.length ? '📺 ' + availability.join(' · ') : '📺 Disponibilità digitale non rilevata')); const historyDates = history(m).map(x => x.detectedOn).filter(Boolean).sort(); if (historyDates.length)
-    info.append(el('p', 'Prima disponibilità rilevata: ' + format(historyDates[0]))); listsOf(f).forEach(x => { const tag = el('span', x); tag.className = 'chip'; info.append(tag); }); const actions = el('div'); actions.className = 'actions'; const details = el('button', '📖 Dettagli'); details.type = 'button'; details.onclick = () => openDetails(f, m); const edit = el('button', '✏️ Modifica'); edit.type = 'button'; edit.className = 'subtle'; edit.onclick = () => { editing = f.id; $('titolo').value = f.titolo; $('data').value = f.data || ''; $('note').value = f.note || ''; $('tmdbId').value = f.tmdbId || ''; $('mediaType').value=f.mediaType || 'movie'; $('acquired').checked=!!f.acquired; chosenPoster = f.poster || ''; chosenOverview = f.overview || ''; document.querySelectorAll('input[name="lists"]').forEach(c => c.checked = listsOf(f).includes(c.value)); $('submitFilm').textContent = 'Salva modifiche'; $('annulla').hidden = false; $('addDetails').open = true; $('addSection').scrollIntoView({ behavior: 'smooth' }); }; const done = el('button', f.visto ? '↩️ Ripristina da OLD' : '✅ Visto'); done.type = 'button'; done.className = 'good'; done.onclick = () => { f.visto = !f.visto; save(); render(); }; const acq=el('button',f.acquired?'🟢 Acquisito ✓':'⬇️ Acquisito'); acq.type='button';acq.onclick=()=>{f.acquired=!f.acquired;save();render();}; const del = el('button', '🗑️ Elimina'); del.type = 'button'; del.className = 'danger'; del.onclick = () => { if (!confirm('Eliminare definitivamente questo film?'))
+} info.append(el('h3', f.titolo), el('p', '📅 Uscita cinema: ' + format(m?.releaseDate || f.data)), el('p', f.visto ? '✅ Visto · OLD' : '🔴 Da vedere')); const availability = streamOffers(f); if(availability.length) info.append(el('p','🟢 Disponibile online in Italia')); info.append(el('p',streamingLine(f))); const firstSeen = streamEntry(f)?.firstSeen; if (firstSeen) info.append(el('p', 'Prima disponibilità rilevata da questa app: ' + format(firstSeen))); listsOf(f).forEach(x => { const tag = el('span', x); tag.className = 'chip'; info.append(tag); }); const actions = el('div'); actions.className = 'actions'; const details = el('button', '📖 Dettagli'); details.type = 'button'; details.onclick = () => openDetails(f, m); const edit = el('button', '✏️ Modifica'); edit.type = 'button'; edit.className = 'subtle'; edit.onclick = () => { editing = f.id; $('titolo').value = f.titolo; $('data').value = f.data || ''; $('note').value = f.note || ''; $('tmdbId').value = f.tmdbId || ''; $('mediaType').value=f.mediaType || 'movie'; $('acquired').checked=!!f.acquired; chosenPoster = f.poster || ''; chosenOverview = f.overview || ''; document.querySelectorAll('input[name="lists"]').forEach(c => c.checked = listsOf(f).includes(c.value)); $('submitFilm').textContent = 'Salva modifiche'; $('annulla').hidden = false; $('addDetails').open = true; $('addSection').scrollIntoView({ behavior: 'smooth' }); }; const done = el('button', f.visto ? '↩️ Ripristina da OLD' : '✅ Visto'); done.type = 'button'; done.className = 'good'; done.onclick = () => { f.visto = !f.visto; save(); render(); }; const acq=el('button',f.acquired?'🟢 Acquisito ✓':'⬇️ Acquisito'); acq.type='button';acq.onclick=()=>{f.acquired=!f.acquired;save();render();}; const del = el('button', '🗑️ Elimina'); del.type = 'button'; del.className = 'danger'; del.onclick = () => { if (!confirm('Eliminare definitivamente questo film?'))
     return; films = films.filter(x => x.id !== f.id); save(); render(); }; actions.append(details, edit, acq, done, del); info.append(actions); card.append(info); list.append(card); }); }
 function resetForm() { editing = null; chosenPoster = ''; chosenOverview = ''; $('filmForm').reset(); $('submitFilm').textContent = 'Aggiungi alla lista'; $('annulla').hidden = true; }
 $('filmForm').addEventListener('submit', e => { e.preventDefault(); const title = $('titolo').value.trim(); if (!title)
@@ -951,7 +1024,7 @@ $('filmForm').addEventListener('submit', e => { e.preventDefault(); const title 
         Object.assign(f, data);
 }
 else
-    films.push({ id: crypto.randomUUID(), visto: false, ...data }); save(); resetForm(); render(); });
+    films.push({ id: crypto.randomUUID(), visto: false, ...data }); save(); resetForm(); render(); refreshStreaming(); });
 $('annulla').onclick = resetForm;
 $('filtroStato').onchange = render;
 $('filtroTipo').onchange = render;
@@ -982,13 +1055,14 @@ async function loadCatalog() { try {
         throw Error('HTTP ' + r.status);
     const data = await r.json();
     catalog = Array.isArray(data.movies) ? data.movies : [];
-    $('status').textContent = catalog.length ? 'Catalogo aggiornato: ' + (data.lastUpdated || 'data non indicata') + ' · ' + catalog.length + ' film' : 'Catalogo TMDB ancora vuoto: le disponibilità automatiche non sono attive per i tuoi titoli.';
+    $('status').textContent = catalog.length ? 'Catalogo aggiornato: ' + (data.lastUpdated || 'data non indicata') + ' · ' + catalog.length + ' film' : 'Catalogo storico vuoto; la verifica streaming Italia utilizza direttamente Supabase.';
 }
 catch (e) {
     $('status').textContent = 'Catalogo non disponibile. La lista personale rimane utilizzabile.';
 } render(); }
 render();
 loadCatalog();
+refreshStreaming();
 /* Parallasse: il fondale si ingrandisce, titolo e firma rimangono leggibili. */
 (() => {
   const hero = document.querySelector('.cinema-header');
