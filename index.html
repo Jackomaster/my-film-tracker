@@ -293,7 +293,7 @@ details>summary {
   #cloudPanel[hidden], #accountBadge[hidden], #accountMenu[hidden] { display:none !important; }
   .cinema-header { overflow:visible; }
   .cinema-background, .cinema-title { clip-path: inset(0); }
-  .account-widget { position:absolute; z-index:5; left:clamp(12px,3vw,44px); top:clamp(12px,2vw,28px); }
+  .account-widget { position:absolute; z-index:5; left:max(12px, calc((100% - 1100px) / 2 + 22px)); top:clamp(12px,2vw,28px); }
   .account-trigger { max-width:min(240px,75vw); margin:0; padding:8px 13px; border:1px solid #e36a92;
     background:rgba(25,10,37,.92); color:#fff; box-shadow:0 4px 16px #0009;
     text-overflow:ellipsis; white-space:nowrap; overflow:hidden; font-weight:bold; }
