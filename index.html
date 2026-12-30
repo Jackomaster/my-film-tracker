@@ -288,12 +288,35 @@ details>summary {
 @media (prefers-reduced-motion: reduce) {
   .cinema-background, .cinema-title { transform: none !important; }
 }
+
+  /* Account compatto nel banner, visibile dopo il login. */
+  #cloudPanel[hidden], #accountBadge[hidden], #accountMenu[hidden] { display:none !important; }
+  .cinema-header { overflow:visible; }
+  .cinema-background, .cinema-title { clip-path: inset(0); }
+  .account-widget { position:absolute; z-index:5; left:clamp(12px,3vw,44px); bottom:clamp(12px,2vw,28px); }
+  .account-trigger { max-width:min(240px,75vw); margin:0; padding:8px 13px; border:1px solid #e36a92;
+    background:rgba(25,10,37,.92); color:#fff; box-shadow:0 4px 16px #0009;
+    text-overflow:ellipsis; white-space:nowrap; overflow:hidden; font-weight:bold; }
+  .account-menu { position:absolute; left:0; top:calc(100% + 7px); width:min(330px,90vw);
+    padding:14px; background:#21142f; border:1px solid #a51d36; border-radius:12px;
+    box-shadow:0 10px 26px #000b; color:#f5effa; }
+  .account-menu p { overflow-wrap:anywhere; margin:5px 0 10px; }
+  .account-menu button { font-size:13px; }
+  @media(max-width:600px) { .account-trigger { font-size:13px; padding:7px 10px; } }
 </style>
  </head>
  <body>
   <header aria-label="Filmax Tracker" class="cinema-header">
    <img alt="" aria-hidden="true" class="cinema-background" src="cinema-background.png"/>
    <img alt="Filmax Tracker, firma originale Max" class="cinema-title" src="cinema-title-clean.png"/>
+      <div id="accountBadge" class="account-widget" hidden>
+        <button id="accountTrigger" class="account-trigger" type="button" aria-expanded="false" aria-controls="accountMenu">👤 Account</button>
+        <div id="accountMenu" class="account-menu" hidden>
+          <p id="accountIdentity"></p>
+          <p id="accountSyncStatus" class="small muted"></p>
+          <div id="accountActions"></div>
+        </div>
+      </div>
   </header>
   <main>
    <section id="cloudPanel">
@@ -347,8 +370,8 @@ details>summary {
    </section>
    <section id="listSection">
     <div class="topnav" id="listTabs">
-     <button class="active" data-list="Mine" type="button">
-      Mine
+     <button class="active" data-list="Max" type="button">
+      Max
      </button>
      <button data-list="LoRe" type="button">
       LoRe
@@ -442,7 +465,7 @@ details>summary {
        </legend>
        <div class="checks">
         <label>
-         <input checked="" name="lists" type="checkbox" value="Mine"/>
+         <input checked="" name="lists" type="checkbox" value="Max"/>
          Mine
         </label>
         <label>
@@ -526,12 +549,12 @@ let catalog = [];
 let editing = null;
 let chosenPoster = '';
 let chosenOverview = '';
-let activeList = 'Mine';
+let activeList = 'Max';
 const SUPABASE_URL = 'https://ozzwfuhcdlczdikvthkw.supabase.co/functions/v1/search-movies';
 const PUBLIC_KEY = (window.FILMAX_CONFIG?.supabasePublishableKey || '').trim();
 try {
     const d = JSON.parse(localStorage.getItem(KEY) || '[]');
-    films = Array.isArray(d) ? d : [];
+    films = Array.isArray(d) ? d.map(f => ({...f, lists: (Array.isArray(f.lists) && f.lists.length ? f.lists : ['Max']).map(x => x === 'Mine' ? 'Max' : x)})) : [];
 }
 catch (e) {
     $('status').textContent = 'Archivio locale non leggibile: non sovrascriverlo prima di averne recuperato una copia.';
@@ -566,7 +589,7 @@ const LOCAL_BACKUP = 'myFilmTrackerLocalBeforeCloud';
 let client = null, cloudUser = null, cloudRows = new Map(), writeQueue = Promise.resolve(), cloudWriteFailed = false;
 const uuidOk = x => typeof x === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x);
 const toRow = f => ({ id: uuidOk(f.id) ? f.id : crypto.randomUUID(), user_id: cloudUser.id, tmdb_id: f.tmdbId || null, title: f.titolo, release_date: f.data || null, poster: f.poster || null, overview: f.overview || null, notes: f.note || null, lists: listsOf(f), watched: !!f.visto, updated_at: new Date().toISOString() });
-const fromRow = r => ({ id: r.id, tmdbId: r.tmdb_id, titolo: r.title, data: r.release_date || '', poster: r.poster || '', overview: r.overview || '', note: r.notes || '', lists: r.lists || ['Mine'], visto: !!r.watched });
+const fromRow = r => ({ id: r.id, tmdbId: r.tmdb_id, titolo: r.title, data: r.release_date || '', poster: r.poster || '', overview: r.overview || '', note: r.notes || '', lists: (r.lists || ['Max']).map(x => x === 'Mine' ? 'Max' : x), visto: !!r.watched });
 const cloudStatus = text => $('cloudStatus').textContent = text;
 function save() {
     localStorage.setItem(KEY, JSON.stringify(films));
@@ -627,6 +650,20 @@ async function setUser(user) {
     $('cloudLogin').hidden = !!user;
     $('cloudLogged').hidden = !user;
     $('cloudWho').textContent = user ? 'Accesso: ' + user.email : '';
+    $('cloudPanel').hidden = !!user;
+    $('accountBadge').hidden = !user;
+    if (user) {
+        $('accountTrigger').textContent = '👤 ' + (user.email?.split('@')[0] || 'Account');
+        $('accountIdentity').textContent = user.email || '';
+        $('accountActions').append($('cloudLogged'));
+        $('cloudLogged').hidden = false;
+        $('accountMenu').hidden = true;
+        $('accountTrigger').setAttribute('aria-expanded', 'false');
+    } else {
+        $('cloudPanel').append($('cloudLogged'));
+        $('accountMenu').hidden = true;
+        $('accountTrigger').setAttribute('aria-expanded', 'false');
+    }
     if (user) {
         if (!localStorage.getItem(LOCAL_BACKUP))
             localStorage.setItem(LOCAL_BACKUP, JSON.stringify(films));
@@ -710,7 +747,7 @@ const localDate = s => { if (!s)
     return null; const a = s.split('-').map(Number); if (a.length !== 3 || a.some(n => !Number.isFinite(n)))
     return null; return new Date(a[0], a[1] - 1, a[2]); };
 const format = s => { const d = localDate(s); return d && !isNaN(d) ? d.toLocaleDateString('it-IT') : 'Da definire'; };
-const listsOf = f => Array.isArray(f.lists) && f.lists.length ? f.lists : ['Mine'];
+const listsOf = f => [...new Set((Array.isArray(f.lists) && f.lists.length ? f.lists : ['Max']).map(x => x === 'Mine' ? 'Max' : x))];
 const getMovie = f => catalog.find(m => Number(m.tmdbId) === Number(f.tmdbId) && f.tmdbId) || null;
 const offers = m => { if (!m || !m.availability)
     return []; const labels = { flatrate: 'Abbonamento', free: 'Gratuito', ads: 'Con pubblicità', rent: 'Noleggio', buy: 'Acquisto digitale' }; return Object.entries(labels).flatMap(([k, label]) => (Array.isArray(m.availability[k]) ? m.availability[k] : []).map(p => label + ': ' + p)); };
@@ -775,7 +812,7 @@ $('importa').onchange = async (e) => { const file = e.target.files[0]; if (!file
         throw Error('Formato non valido');
     if (!confirm('Sostituire la lista attuale con ' + items.length + ' film importati?'))
         return;
-    films = items.map(x => ({ ...x, id: x.id || crypto.randomUUID(), visto: !!x.visto, lists: Array.isArray(x.lists) && x.lists.length ? x.lists : ['Mine'] }));
+    films = items.map(x => ({ ...x, id: x.id || crypto.randomUUID(), visto: !!x.visto, lists: (Array.isArray(x.lists) && x.lists.length ? x.lists : ['Max']).map(v => v === 'Mine' ? 'Max' : v) }));
     save();
     render();
     alert('Importazione completata');
@@ -820,7 +857,22 @@ loadCatalog();
   window.addEventListener('resize', update);
   update();
 })();
-initializeCloud();
+  $('accountTrigger').addEventListener('click', () => {
+      const opened = $('accountMenu').hidden;
+      $('accountMenu').hidden = !opened;
+      $('accountTrigger').setAttribute('aria-expanded', String(opened));
+  });
+  document.addEventListener('click', e => {
+      if (!$('accountBadge').contains(e.target)) {
+          $('accountMenu').hidden = true;
+          $('accountTrigger').setAttribute('aria-expanded', 'false');
+      }
+  });
+  const accountStatusObserver = new MutationObserver(() => {
+      $('accountSyncStatus').textContent = $('cloudStatus').textContent;
+  });
+  accountStatusObserver.observe($('cloudStatus'), {childList:true, characterData:true, subtree:true});
+  initializeCloud();
 
 </script>
  </body>
