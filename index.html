@@ -314,6 +314,9 @@ details>summary {
 .poster-view { display:block; width:auto !important; max-width:100%; max-height:calc(100dvh - 140px); height:auto; object-fit:contain; margin:12px auto !important; float:none !important; }
 @media(max-width:600px) { .modalbox { max-height:calc(100dvh - 20px); } .modalbox img:not(.poster-view) { width:85px; } }
 
+/* Clip dedicato alle immagini: il menu account resta libero di aprirsi. */
+.cinema-visual { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+.cinema-visual img { position:absolute; inset:0; }
 /* Divisorio rosso indipendente dai livelli animati */
 .cinema-header::after {
   content:""; position:absolute; z-index:12; left:0; right:0; bottom:0;
@@ -330,8 +333,10 @@ details>summary {
  </head>
  <body>
   <header aria-label="Filmax Tracker" class="cinema-header">
-   <img alt="" aria-hidden="true" class="cinema-background" src="cinema-background.png"/>
-   <img alt="Filmax Tracker, firma originale Max" class="cinema-title" src="cinema-title-clean.png"/>
+   <div class="cinema-visual" aria-hidden="true">
+    <img alt="" class="cinema-background" src="cinema-background.png"/>
+    <img alt="" class="cinema-title" src="cinema-title-clean.png"/>
+   </div>
       <div id="accountBadge" class="account-widget" hidden>
         <button id="accountTrigger" class="account-trigger" type="button" aria-expanded="false" aria-controls="accountMenu">👤 Account</button>
         <div id="accountMenu" class="account-menu" hidden>
