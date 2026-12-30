@@ -313,6 +313,19 @@ details>summary {
 .poster { cursor:zoom-in; }
 .poster-view { display:block; width:auto !important; max-width:100%; max-height:calc(100dvh - 140px); height:auto; object-fit:contain; margin:12px auto !important; float:none !important; }
 @media(max-width:600px) { .modalbox { max-height:calc(100dvh - 20px); } .modalbox img:not(.poster-view) { width:85px; } }
+
+/* Divisorio rosso indipendente dai livelli animati */
+.cinema-header::after {
+  content:""; position:absolute; z-index:12; left:0; right:0; bottom:0;
+  height:3px; background:#a51d36; pointer-events:none;
+}
+.cinema-card { display:flex; align-items:flex-start; gap:14px; padding:12px; margin:10px 0;
+  background:#301c42; border-left:4px solid #c51e36; border-radius:10px; }
+.cinema-card img { width:90px; height:135px; object-fit:cover; border-radius:6px; flex-shrink:0; }
+.cinema-card h3 { margin:0 0 9px; }
+.cinema-card p { margin:6px 0; overflow-wrap:anywhere; }
+.cinema-card .muted { font-size:13px; }
+@media(max-width:600px){.cinema-card img { width:62px; height:93px; }}
 </style>
  </head>
  <body>
@@ -516,14 +529,15 @@ details>summary {
     </details>
    </section>
    <section id="cinemaSection">
-    <details>
+    <details id="cinemaDetails">
      <summary>🎟️ Questa settimana al cinema...</summary>
-     <p class="muted small">Consulta la programmazione aggiornata delle sale nella città scelta. Gli orari si aprono sul sito esterno.</p>
+     <p class="muted small">Film, cinema e orari vengono mostrati qui soltanto quando sono disponibili dati verificati della programmazione.</p>
      <label for="cinemaCity">Città</label>
-     <input id="cinemaCity" value="Napoli" placeholder="Es. Napoli, Roma, Milano"/>
-     <button id="cinemaFind" type="button">🔎 Cerca programmazione</button>
-     <button id="cinemaNear" class="subtle" type="button">📍 Cinema vicino a me</button>
+     <input id="cinemaCity" value="Modena" placeholder="Inserisci una città" autocomplete="address-level2" />
+     <button id="cinemaFind" type="button">🔎 Mostra programmazione</button>
+     <button id="cinemaNear" class="subtle" type="button">📍 Usa la mia posizione</button>
      <p id="cinemaInfo" class="muted small" aria-live="polite"></p>
+     <div id="cinemaResults" aria-live="polite"></div>
     </details>
    </section>
    <section>
@@ -932,22 +946,72 @@ loadCatalog();
       $('accountSyncStatus').textContent = $('cloudStatus').textContent;
   });
   accountStatusObserver.observe($('cloudStatus'), {childList:true, characterData:true, subtree:true});
-  $('cinemaFind').onclick = () => {
-      const city = $('cinemaCity').value.trim();
-      if (!city) { $('cinemaInfo').textContent = 'Inserisci una città.'; return; }
-      const url = 'https://www.google.com/search?q=' + encodeURIComponent('cinema film orari programmazione questa settimana ' + city);
-      window.open(url, '_blank', 'noopener,noreferrer');
-      $('cinemaInfo').textContent = 'Programmazione aperta per ' + city + ' in una nuova scheda.';
-  };
-  $('cinemaNear').onclick = () => {
-      if (!navigator.geolocation) { $('cinemaInfo').textContent = 'Geolocalizzazione non disponibile.'; return; }
-      $('cinemaInfo').textContent = 'Richiesta posizione in corso...';
-      navigator.geolocation.getCurrentPosition(pos => {
-          const lat = pos.coords.latitude, lon = pos.coords.longitude;
-          window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('cinema vicino a ' + lat + ',' + lon), '_blank', 'noopener,noreferrer');
-          $('cinemaInfo').textContent = 'Ricerca cinema vicini aperta in una nuova scheda.';
-      }, () => { $('cinemaInfo').textContent = 'Posizione non autorizzata. Puoi cercare per città.'; }, {timeout:10000});
-  };
+    const CITY_KEY = 'filmaxCinemaCity';
+    const LOCATION_KEY = 'filmaxCinemaCoords';
+    const cityInput = $('cinemaCity');
+    cityInput.value = localStorage.getItem(CITY_KEY) || 'Modena';
+    cityInput.addEventListener('change', () => {
+        const city = cityInput.value.trim();
+        if (!city) { cityInput.value = localStorage.getItem(CITY_KEY) || 'Modena'; return; }
+        localStorage.setItem(CITY_KEY, city);
+        localStorage.removeItem(LOCATION_KEY);
+        $('cinemaInfo').textContent = 'Città preferita salvata: ' + city;
+        renderCinema();
+    });
+    const cinemaText = (tag, text) => { const node = document.createElement(tag); node.textContent = text; return node; };
+    let showtimes = [];
+    let cinemaLastUpdated = '';
+    async function loadShowtimes() {
+        try {
+            const res = await fetch('cinema-showtimes.json?t=' + Date.now(), {cache:'no-store'});
+            if (!res.ok) throw new Error('Dati non disponibili');
+            const data = await res.json();
+            showtimes = Array.isArray(data.showtimes) ? data.showtimes : [];
+            cinemaLastUpdated = data.lastUpdated || '';
+        } catch { showtimes = []; cinemaLastUpdated = ''; }
+        renderCinema();
+    }
+    function renderCinema() {
+        const container = $('cinemaResults'); container.replaceChildren();
+        const city = (cityInput.value.trim() || 'Modena');
+        const today = new Date(); today.setHours(0,0,0,0);
+        const end = new Date(today); end.setDate(today.getDate() + 7);
+        const selected = showtimes.filter(item => {
+            if (!item || typeof item.title !== 'string' || typeof item.cinema !== 'string') return false;
+            if (String(item.city || '').toLocaleLowerCase('it-IT') !== city.toLocaleLowerCase('it-IT')) return false;
+            if (!Array.isArray(item.sessions)) return false;
+            return item.sessions.some(time => { const d = new Date(time); return !Number.isNaN(d.getTime()) && d >= today && d < end; });
+        });
+        $('cinemaInfo').textContent = selected.length
+            ? selected.length + ' film con spettacoli rilevati per ' + city + (cinemaLastUpdated ? ' · dati: ' + cinemaLastUpdated : '')
+            : 'Nessuna programmazione verificata disponibile per ' + city + '. Non mostro orari stimati o inventati.';
+        for (const item of selected) {
+            const card = cinemaText('article',''); card.className = 'cinema-card';
+            if (item.poster && /^https:\/\//.test(item.poster)) {
+                const poster = document.createElement('img'); poster.src = item.poster; poster.alt = 'Locandina di ' + item.title; poster.loading='lazy'; card.append(poster);
+            }
+            const info = cinemaText('div',''); info.style.minWidth='0';
+            info.append(cinemaText('h3',item.title), cinemaText('p','🎟️ Cinema: ' + item.cinema));
+            const times = item.sessions.map(x => new Date(x)).filter(x => !Number.isNaN(x.getTime()) && x >= today && x < end)
+                .sort((a,b)=>a-b).map(x=>x.toLocaleString('it-IT',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}));
+            info.append(cinemaText('p','🕒 Orari: ' + times.join(' · ')));
+            card.append(info); container.append(card);
+        }
+    }
+    $('cinemaFind').onclick = () => {
+        const city = cityInput.value.trim();
+        if (!city) { $('cinemaInfo').textContent = 'Inserisci una città.'; return; }
+        localStorage.setItem(CITY_KEY,city); localStorage.removeItem(LOCATION_KEY); renderCinema();
+    };
+    $('cinemaNear').onclick = () => {
+        if (!navigator.geolocation) { $('cinemaInfo').textContent = 'Posizione non disponibile sul dispositivo.'; return; }
+        $('cinemaInfo').textContent = 'Richiesta posizione in corso...';
+        navigator.geolocation.getCurrentPosition(pos => {
+            localStorage.setItem(LOCATION_KEY,JSON.stringify({lat:pos.coords.latitude,lon:pos.coords.longitude}));
+            $('cinemaInfo').textContent = 'Posizione rilevata. Per visualizzare gli orari locali occorre collegare una fonte di programmazione geolocalizzata. Puoi intanto scegliere la città.';
+        },()=>{$('cinemaInfo').textContent='Posizione non autorizzata. Inserisci la città manualmente.';},{timeout:10000});
+    };
+    loadShowtimes();
   initializeCloud();
 
 </script>
