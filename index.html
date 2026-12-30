@@ -544,18 +544,17 @@ details>summary {
 </form>
 </details>
 </section>
-<section id="cinemaSection">
-<details id="cinemaDetails">
-<summary>🎟️ Questa settimana al cinema...</summary>
-<p class="muted small">Film, cinema e orari vengono mostrati qui soltanto quando sono disponibili dati verificati della programmazione.</p>
-<label for="cinemaCity">Città</label>
-<input autocomplete="address-level2" id="cinemaCity" placeholder="Inserisci una città" value="Modena"/>
-<button id="cinemaFind" type="button">🔎 Mostra programmazione</button>
-<button class="subtle" id="cinemaNear" type="button">📍 Usa la mia posizione</button>
-<p aria-live="polite" class="muted small" id="cinemaInfo"></p>
-<div aria-live="polite" id="cinemaResults"></div>
-</details>
-</section>
+  <section id="cinemaSection">
+    <details id="cinemaDetails">
+      <summary>🎟️ Questa settimana al cinema...</summary>
+      <p class="muted small">Programmazione ufficiale OrariCinema, visualizzata direttamente qui. Il widget conserva il proprio credito e i propri collegamenti.</p>
+      <label for="cinemaCity">Città italiana</label>
+      <div class="row"><input id="cinemaCity" autocomplete="address-level2" placeholder="Es. Salerno, Modena, Napoli" value="Salerno"/><button id="cinemaFind" type="button">🔎 Mostra programmazione</button></div>
+      <p aria-live="polite" class="muted small" id="cinemaInfo"></p>
+      <div id="cinemaResults"><iframe id="orariCinemaFrame" title="Programmazione cinema OrariCinema" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;height:650px;border:0;border-radius:12px;background:#140c20" src="https://www.oraricinema.com/widget/embed/?comune=salerno&amp;theme=dark&amp;layout=grid&amp;title=Al%20cinema%20vicino%20a%20te..&amp;accent=dc2626&amp;partner=filmax-tracker"></iframe></div>
+      <p class="small muted">Fonte: © OrariCinema. La disponibilità delle città e degli spettacoli dipende dal servizio.</p>
+    </details>
+  </section>
 <section>
 <details>
 <summary>
@@ -973,72 +972,33 @@ loadCatalog();
       $('accountSyncStatus').textContent = $('cloudStatus').textContent;
   });
   accountStatusObserver.observe($('cloudStatus'), {childList:true, characterData:true, subtree:true});
-    const CITY_KEY = 'filmaxCinemaCity';
-    const LOCATION_KEY = 'filmaxCinemaCoords';
-    const cityInput = $('cinemaCity');
-    cityInput.value = localStorage.getItem(CITY_KEY) || 'Modena';
-    cityInput.addEventListener('change', () => {
-        const city = cityInput.value.trim();
-        if (!city) { cityInput.value = localStorage.getItem(CITY_KEY) || 'Modena'; return; }
-        localStorage.setItem(CITY_KEY, city);
-        localStorage.removeItem(LOCATION_KEY);
-        $('cinemaInfo').textContent = 'Città preferita salvata: ' + city;
-        renderCinema();
-    });
-    const cinemaText = (tag, text) => { const node = document.createElement(tag); node.textContent = text; return node; };
-    let showtimes = [];
-    let cinemaLastUpdated = '';
-    async function loadShowtimes() {
-        try {
-            const res = await fetch('cinema-showtimes.json?t=' + Date.now(), {cache:'no-store'});
-            if (!res.ok) throw new Error('Dati non disponibili');
-            const data = await res.json();
-            showtimes = Array.isArray(data.showtimes) ? data.showtimes : [];
-            cinemaLastUpdated = data.lastUpdated || '';
-        } catch { showtimes = []; cinemaLastUpdated = ''; }
-        renderCinema();
-    }
-    function renderCinema() {
-        const container = $('cinemaResults'); container.replaceChildren();
-        const city = (cityInput.value.trim() || 'Modena');
-        const today = new Date(); today.setHours(0,0,0,0);
-        const end = new Date(today); end.setDate(today.getDate() + 7);
-        const selected = showtimes.filter(item => {
-            if (!item || typeof item.title !== 'string' || typeof item.cinema !== 'string') return false;
-            if (String(item.city || '').toLocaleLowerCase('it-IT') !== city.toLocaleLowerCase('it-IT')) return false;
-            if (!Array.isArray(item.sessions)) return false;
-            return item.sessions.some(time => { const d = new Date(time); return !Number.isNaN(d.getTime()) && d >= today && d < end; });
-        });
-        $('cinemaInfo').textContent = selected.length
-            ? selected.length + ' film con spettacoli rilevati per ' + city + (cinemaLastUpdated ? ' · dati: ' + cinemaLastUpdated : '')
-            : 'Nessuna programmazione verificata disponibile per ' + city + '. Non mostro orari stimati o inventati.';
-        for (const item of selected) {
-            const card = cinemaText('article',''); card.className = 'cinema-card';
-            if (item.poster && /^https:\/\//.test(item.poster)) {
-                const poster = document.createElement('img'); poster.src = item.poster; poster.alt = 'Locandina di ' + item.title; poster.loading='lazy'; card.append(poster);
-            }
-            const info = cinemaText('div',''); info.style.minWidth='0';
-            info.append(cinemaText('h3',item.title), cinemaText('p','🎟️ Cinema: ' + item.cinema));
-            const times = item.sessions.map(x => new Date(x)).filter(x => !Number.isNaN(x.getTime()) && x >= today && x < end)
-                .sort((a,b)=>a-b).map(x=>x.toLocaleString('it-IT',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}));
-            info.append(cinemaText('p','🕒 Orari: ' + times.join(' · ')));
-            card.append(info); container.append(card);
-        }
-    }
-    $('cinemaFind').onclick = () => {
-        const city = cityInput.value.trim();
-        if (!city) { $('cinemaInfo').textContent = 'Inserisci una città.'; return; }
-        localStorage.setItem(CITY_KEY,city); localStorage.removeItem(LOCATION_KEY); renderCinema();
-    };
-    $('cinemaNear').onclick = () => {
-        if (!navigator.geolocation) { $('cinemaInfo').textContent = 'Posizione non disponibile sul dispositivo.'; return; }
-        $('cinemaInfo').textContent = 'Richiesta posizione in corso...';
-        navigator.geolocation.getCurrentPosition(pos => {
-            localStorage.setItem(LOCATION_KEY,JSON.stringify({lat:pos.coords.latitude,lon:pos.coords.longitude}));
-            $('cinemaInfo').textContent = 'Posizione rilevata. Per visualizzare gli orari locali occorre collegare una fonte di programmazione geolocalizzata. Puoi intanto scegliere la città.';
-        },()=>{$('cinemaInfo').textContent='Posizione non autorizzata. Inserisci la città manualmente.';},{timeout:10000});
-    };
-    loadShowtimes();
+      const CITY_KEY = 'filmaxCinemaCity';
+      const cityInput = $('cinemaCity');
+      const cityInfo = $('cinemaInfo');
+      const cinemaFrame = $('orariCinemaFrame');
+      cityInput.value = localStorage.getItem(CITY_KEY) || 'Salerno';
+      function updateCinema() {
+          const city = cityInput.value.trim().replace(/\s+/g, ' ');
+          if (!city || city.length > 90) {
+              cityInfo.textContent = 'Inserisci il nome di una città valido (massimo 90 caratteri).';
+              return;
+          }
+          cityInput.value = city;
+          localStorage.setItem(CITY_KEY, city);
+          const url = new URL('https://www.oraricinema.com/widget/embed/');
+          url.searchParams.set('comune', city.toLocaleLowerCase('it-IT'));
+          url.searchParams.set('theme', 'dark');
+          url.searchParams.set('layout', 'grid');
+          url.searchParams.set('title', 'Al cinema vicino a te..');
+          url.searchParams.set('accent', 'dc2626');
+          url.searchParams.set('partner', 'filmax-tracker');
+          cinemaFrame.src = url.toString();
+          cityInfo.textContent = 'Programmazione per ' + city + '. Se non compare, verifica il nome della città.';
+      }
+      $('cinemaFind').addEventListener('click', updateCinema);
+      cityInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); updateCinema(); } });
+      cityInput.addEventListener('change', updateCinema);
+      updateCinema();
     // Aggiornamento prudente al ritorno sull'app, senza interrompere modifiche.
     let lastFamilyRefresh = 0;
     let refreshPending = false;
