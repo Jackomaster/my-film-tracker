@@ -330,6 +330,19 @@ details>summary {
 .cinema-card p { margin:6px 0; overflow-wrap:anywhere; }
 .cinema-card .muted { font-size:13px; }
 @media(max-width:600px){.cinema-card img { width:62px; height:93px; }}
+/* OLD: pulsante compatto, quadrato, sempre all'estrema destra. */
+#listTabs button[data-list="old"] {
+  flex: 0 0 52px;
+  width:52px;
+  min-width:52px;
+  height:44px;
+  padding:0 3px;
+  margin-left:auto;
+  font-size:12px;
+  border-radius:8px;
+  background:#59436d;
+}
+#listTabs button[data-list="old"].active { background:#a51d36; }
 </style>
 </head>
 <body>
