@@ -857,7 +857,60 @@ function openDetails(f, m) { const box = $('modalContent'); box.replaceChildren(
     im.alt = 'Locandina';
     im.style.cursor = 'zoom-in'; im.onclick = () => openPoster(pic, f.titolo);
     box.append(im);
-} const h = el('h2', f.titolo); h.id = 'modalTitle'; box.append(h, el('p', 'Uscita cinema: ' + format(m?.releaseDate || f.data)), el('h3', 'Trama'), el('p', f.overview || m?.overview || 'Descrizione non disponibile per questo film.')); const avail = offers(m); box.append(el('h3', 'Disponibilità in Italia'), el('p', avail.length ? avail.join(' · ') : 'Non ancora rilevata nel catalogo.'), el('h3', 'Note personali'), el('p', f.note || 'Nessuna nota')); $('filmModal').classList.add('open'); }
+} const h = el('h2', f.titolo); h.id = 'modalTitle'; box.append(h, el('p', 'Uscita cinema: ' + format(m?.releaseDate || f.data)), el('h3', 'Trama'), el('p', f.overview || m?.overview || 'Descrizione non disponibile per questo film.')); const avail = offers(m); box.append(el('h3', 'Disponibilità in Italia'), el('p', avail.length ? avail.join(' · ') : 'Non ancora rilevata nel catalogo.')); addTorrentCheck(box, f); box.append(el('h3', 'Note personali'), el('p', f.note || 'Nessuna nota')); $('filmModal').classList.add('open'); }
+  // Ricerca conservativa: soltanto opere con licenza aperta esplicita su Internet Archive.
+  // Non equivale a monitorare tutti i torrent presenti su Internet.
+  const TORRENT_CACHE_KEY = 'filmaxLegalTorrentChecksV1';
+  function addTorrentCheck(box, film) {
+      const heading = el('h3', '🧲 Torrent autorizzati');
+      const status = el('p', 'Non verificato');
+      status.className = 'muted';
+      const button = el('button', '🔎 Verifica disponibilità');
+      button.type = 'button';
+      button.className = 'subtle';
+      box.append(heading, status, button);
+      const cacheId = String(film.tmdbId || film.titolo + '|' + film.data);
+      let cached = {};
+      try { cached = JSON.parse(localStorage.getItem(TORRENT_CACHE_KEY) || '{}'); } catch {}
+      if (cached[cacheId]) status.textContent = cached[cacheId].message + ' · Controllo: ' + cached[cacheId].checked;
+      button.onclick = async () => {
+          button.disabled = true;
+          status.textContent = 'Controllo Internet Archive in corso...';
+          try {
+              const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+              const title = norm(film.titolo);
+              if (title.length < 3) throw Error('Titolo troppo breve');
+              const terms = title.split(' ').filter(x => x.length > 2).slice(0, 5);
+              const q = 'mediatype:movies AND (' + terms.map(x => 'title:' + x).join(' AND ') + ')';
+              const url = new URL('https://archive.org/advancedsearch.php');
+              url.searchParams.set('q', q);
+              ['identifier','title','year'].forEach(f => url.searchParams.append('fl[]', f));
+              url.searchParams.set('rows', '8'); url.searchParams.set('output', 'json');
+              const response = await fetch(url.toString());
+              if (!response.ok) throw Error('Ricerca non raggiungibile');
+              const payload = await response.json();
+              const docs = (payload.response?.docs || []).filter(d => norm(d.title) === title);
+              let verified = false;
+              for (const item of docs.slice(0, 4)) {
+                  const year = Number((film.data || '').slice(0,4));
+                  if (year && item.year && Math.abs(Number(item.year) - year) > 1) continue;
+                  const detailResponse = await fetch('https://archive.org/metadata/' + encodeURIComponent(item.identifier));
+                  if (!detailResponse.ok) continue;
+                  const detail = await detailResponse.json();
+                  const license = String(detail.metadata?.licenseurl || '').toLowerCase();
+                  const openlyLicensed = /^https?:\/\/creativecommons\.org\/(licenses|publicdomain)\//.test(license);
+                  const hasTorrent = (detail.files || []).some(file => String(file.name || '').toLowerCase().endsWith('.torrent'));
+                  if (openlyLicensed && hasTorrent) { verified = true; break; }
+              }
+              const message = verified ? '🟢 Rilevato su Internet Archive con licenza aperta dichiarata' : '⚪ Nessun torrent autorizzato verificato nelle fonti controllate';
+              const checked = new Date().toLocaleDateString('it-IT');
+              status.textContent = message + ' · Controllo: ' + checked;
+              cached[cacheId] = {message, checked};
+              localStorage.setItem(TORRENT_CACHE_KEY, JSON.stringify(cached));
+          } catch(e) { status.textContent = '⚠️ Verifica non riuscita: ' + e.message + '. Nessuna conclusione sulla disponibilità.'; }
+          finally { button.disabled = false; }
+      };
+  }
 $('closeModal').onclick = () => $('filmModal').classList.remove('open');
 $('filmModal').onclick = e => { if (e.target === $('filmModal'))
     $('closeModal').click(); };
