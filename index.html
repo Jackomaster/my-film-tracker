@@ -485,7 +485,7 @@ details>summary {
 <p class="muted small" hidden="" id="configNotice">
 </p>
 <div class="row">
-<div>
+<label for="searchMediaType">Cerca</label><select id="searchMediaType"><option value="movie">Film</option><option value="tv">Serie TV</option></select><div>
 <label for="searchTitle">
         Cerca il film su TMDB
        </label>
@@ -619,18 +619,18 @@ $('searchButton').onclick = async () => { const query = $('searchTitle').value.t
     $('searchStatus').textContent = 'Configurazione pubblica Supabase mancante in config.js.';
     return;
 } const area = $('searchResults'); area.replaceChildren(); $('searchStatus').textContent = 'Ricerca in corso...'; $('searchButton').disabled = true; try {
-    const r = await fetch(SUPABASE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': key }, body: JSON.stringify({ query }) });
+    const r = await fetch(SUPABASE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': key }, body: JSON.stringify({ query, mediaType: $('searchMediaType').value }) });
     const data = await r.json();
     if (!r.ok)
         throw Error(data.error || 'HTTP ' + r.status);
     const items = Array.isArray(data.movies) ? data.movies : [];
-    $('searchStatus').textContent = items.length ? items.length + ' risultati. Seleziona il film corretto.' : 'Nessun risultato.';
+    $('searchStatus').textContent = items.length ? items.length + ' risultati. Seleziona il titolo corretto.' : 'Nessun risultato.';
     items.forEach(m => { const row = el('div'); row.className = 'search-result'; if (m.poster) {
         const img = el('img');
         img.src = m.poster;
         img.alt = 'Locandina';
         row.append(img);
-    } const desc = el('div'); desc.append(el('strong', m.title || 'Senza titolo'), el('small', m.releaseDate || 'Data non disponibile')); const b = el('button', 'Seleziona'); b.type = 'button'; b.onclick = () => { $('titolo').value = m.title || ''; $('data').value = m.releaseDate || ''; $('tmdbId').value = m.tmdbId || ''; chosenPoster = m.poster || ''; chosenOverview = m.overview || ''; area.replaceChildren(); $('searchStatus').textContent = 'Film selezionato: ' + m.title + ' (ID acquisito automaticamente).'; $('titolo').focus(); }; row.append(desc, b); area.append(row); });
+    } const desc = el('div'); desc.append(el('strong', m.title || 'Senza titolo'), el('small', m.releaseDate || 'Data non disponibile')); const b = el('button', 'Seleziona'); b.type = 'button'; b.onclick = () => { $('titolo').value = m.title || ''; $('mediaType').value = m.mediaType || $('searchMediaType').value; $('data').value = m.releaseDate || ''; $('tmdbId').value = m.tmdbId || ''; chosenPoster = m.poster || ''; chosenOverview = m.overview || ''; area.replaceChildren(); $('searchStatus').textContent = 'Film selezionato: ' + m.title + ' (ID acquisito automaticamente).'; $('titolo').focus(); }; row.append(desc, b); area.append(row); });
 }
 catch (e) {
     $('searchStatus').textContent = 'Ricerca non riuscita: ' + e.message;
