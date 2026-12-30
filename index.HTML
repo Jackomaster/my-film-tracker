@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="it">
+ <head>
+  <meta content="Made with AI" name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure"/>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>
+   My Film Tracker - Max
+  </title>
+  <style>
+
+* {
+  box-sizing:border-box}
+body {
+  margin:0;
+  background:#10091b;
+  color:#f5effa;
+  font-family:Arial,sans-serif}
+.cinema-header {
+  height:clamp(150px,20vw,330px);
+  background:#10091b url('cinema-banner.webp.png') center/cover no-repeat;
+  border-bottom:3px solid #a51d36}
+main {
+  max-width:1100px;
+  margin:auto;
+  padding:22px}
+section {
+  background:#21142f;
+  border:1px solid #402750;
+  border-radius:14px;
+  padding:22px;
+  margin-bottom:20px}
+h2 {
+  margin-top:0}
+label {
+  display:block;
+  margin-top:10px}
+input,select,button {
+  font:inherit;
+  padding:11px;
+  border-radius:8px}
+input,select {
+  background:#140c20;
+  color:white;
+  border:1px solid #654a75;
+  width:100%}
+button {
+  background:#a51d36;
+  color:white;
+  border:0;
+  cursor:pointer;
+  margin:5px 4px 5px 0}
+button:hover {
+  background:#c51e36}
+button:focus-visible,input:focus-visible,select:focus-visible {
+  outline:2px solid #e987a4}
+.row {
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap}
+.row>* {
+  flex:1;
+  min-width:180px}
+.card {
+  display:flex;
+  gap:15px;
+  background:#301c42;
+  border-left:4px solid #c51e36;
+  border-radius:10px;
+  padding:16px;
+  margin:12px 0}
+.poster {
+  width:90px;
+  height:135px;
+  object-fit:cover;
+  border-radius:6px;
+  background:#150d21}
+.info {
+  flex:1;
+  min-width:0}
+.info h3 {
+  margin:0}
+.info p {
+  margin:8px 0;
+  color:#ded0e8}
+.muted {
+  color:#bfb0cc}
+.good {
+  background:#187957}
+.subtle {
+  background:#59436d}
+.danger {
+  background:#7e283c}
+.notice {
+  padding:10px;
+  border-radius:8px;
+  background:#3a274c}
+footer {
+  text-align:center;
+  padding:20px;
+  color:#c4b5d0;
+  font-size:12px}
+a {
+  color:#f4a2bd}
+@media(max-width:600px) {
+  main {
+  padding:12px}
+section {
+  padding:16px}
+.cinema-header {
+  height:170px}
+.poster {
+  width:70px;
+  height:105px}
+}
+.search-result {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  padding:10px;
+  border-bottom:1px solid #654a75}
+.search-result img {
+  width:54px;
+  height:81px;
+  object-fit:cover}
+.search-result div {
+  flex:1}
+.search-result button {
+  white-space:nowrap}
+.search-result small {
+  display:block;
+  color:#c4b5d0}
+#searchResults {
+  margin-top:10px}
+#searchStatus {
+  color:#e6bdd0}
+.topnav {
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-bottom:16px}
+.topnav button.active {
+  background:#d32d51}
+.card {
+  align-items:flex-start}
+.card .info p {
+  margin:5px 0}
+.card .actions {
+  margin-top:7px}
+.chip {
+  display:inline-block;
+  background:#4d315e;
+  border-radius:16px;
+  padding:4px 9px;
+  margin:3px;
+  font-size:12px}
+.checks {
+  display:flex;
+  gap:20px;
+  flex-wrap:wrap;
+  padding:10px 0}
+.checks label {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  margin:0}
+.checks input {
+  width:auto}
+.modal {
+  position:fixed;
+  inset:0;
+  background:#07030cdb;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:20;
+  padding:14px}
+.modal.open {
+  display:flex}
+.modalbox {
+  width:min(680px,100%);
+  max-height:90vh;
+  overflow:auto;
+  background:#281936;
+  border:1px solid #a51d36;
+  border-radius:15px;
+  padding:22px}
+.modalbox img {
+  width:110px;
+  float:left;
+  margin:0 16px 12px 0;
+  border-radius:6px}
+.small {
+  font-size:13px}
+.topnav button {
+  flex:1;
+  min-width:85px}
+details>summary {
+  cursor:pointer;
+  font-weight:bold;
+  padding:8px}
+#addSection {
+  scroll-margin-top:10px}
+@media(max-width:600px) {
+  .card {
+  padding:10px}
+.card .poster {
+  width:62px;
+  height:93px}
+.card button {
+  padding:8px}
+}
+/* Banner a due livelli, senza alterare firma e sfumature originali */
+.cinema-header {
+  position:relative;
+  overflow:hidden;
+  height:clamp(190px,28vw,420px);
+  background:#10091b;
+  border-bottom:3px solid #a51d36;
+  isolation:isolate}
+.cinema-header img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  pointer-events:none;
+  user-select:none}
+.cinema-background {
+  z-index:0}
+.cinema-title {
+  z-index:1;
+  will-change:transform;
+  transform:translate3d(0,var(--title-shift,0px),0)}
+#cloudPanel {
+  border-color:#6b355d;
+  box-shadow:0 0 0 1px #6d214b inset}
+#cloudPanel button {
+  background:#aa1b3b}
+#cloudPanel button.subtle {
+  background:#59436d}
+@media(max-width:600px) {
+  .cinema-header {
+  height:clamp(165px,33vw,240px)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .cinema-title {
+  transform:none!important}
+}
+
+
+/* Parallasse corretto: zoom dello sfondo, titolo completo e quasi immobile. */
+.cinema-header {
+  position: relative;
+  width: 100%;
+  height: clamp(260px, 45vw, 650px);
+  overflow: hidden;
+  background: #10091b;
+  border-bottom: 3px solid #a51d36;
+  isolation: isolate;
+}
+.cinema-header img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+}
+.cinema-background {
+  z-index: 0;
+  object-fit: cover;
+  transform: scale(var(--background-zoom, 1));
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.cinema-title {
+  z-index: 1;
+  object-fit: contain;
+  transform: translate3d(0, var(--title-shift, 0px), 0);
+  will-change: transform;
+}
+@media (max-width: 600px) {
+  .cinema-header { height: clamp(240px, 65vw, 380px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinema-background, .cinema-title { transform: none !important; }
+}
+
+  /* Account compatto nel banner, visibile dopo il login. */
+  #cloudPanel[hidden], #accountBadge[hidden], #accountMenu[hidden] { display:none !important; }
+  .cinema-header { overflow:visible; }
+  .cinema-background, .cinema-title { clip-path: inset(0); }
+  .account-widget { position:absolute; z-index:5; left:max(12px, calc(50% - 528px)); top:clamp(12px,2vw,28px); }
+  .account-trigger { max-width:min(240px,75vw); margin:0; padding:8px 13px; border:1px solid #e36a92;
+    background:rgba(25,10,37,.92); color:#fff; box-shadow:0 4px 16px #0009;
+    text-overflow:ellipsis; white-space:nowrap; overflow:hidden; font-weight:bold; }
+  .account-menu { position:absolute; left:0; top:calc(100% + 7px); width:min(330px,90vw);
+    padding:14px; background:#21142f; border:1px solid #a51d36; border-radius:12px;
+    box-shadow:0 10px 26px #000b; color:#f5effa; }
+  .account-menu p { overflow-wrap:anywhere; margin:5px 0 10px; }
+  .account-menu button { font-size:13px; }
+  @media(max-width:600px) { .account-trigger { font-size:13px; padding:7px 10px; } }
+</style>
+ </head>
+ <body>
+  <header aria-label="Filmax Tracker" class="cinema-header">
+   <img alt="" aria-hidden="true" class="cinema-background" src="cinema-background.png"/>
+   <img alt="Filmax Tracker, firma originale Max" class="cinema-title" src="cinema-title-clean.png"/>
+      <div id="accountBadge" class="account-widget" hidden>
+        <button id="accountTrigger" class="account-trigger" type="button" aria-expanded="false" aria-controls="accountMenu">👤 Account</button>
+        <div id="accountMenu" class="account-menu" hidden>
+          <p id="accountIdentity"></p>
+          <p id="accountSyncStatus" class="small muted"></p>
+          <div id="accountActions"></div>
+        </div>
+      </div>
+  </header>
+  <main>
+   <section id="cloudPanel">
+    <h2>
+     ☁️ Archivio personale
+    </h2>
+    <p aria-live="polite" class="muted" id="cloudStatus">
+     Controllo accesso...
+    </p>
+    <div id="cloudLogin">
+     <div class="row">
+      <div>
+       <label for="cloudEmail">
+        Email
+       </label>
+       <input autocomplete="email" id="cloudEmail" type="email"/>
+      </div>
+      <div>
+       <label for="cloudPassword">
+        Password personale
+       </label>
+       <input autocomplete="current-password" id="cloudPassword" type="password"/>
+      </div>
+     </div>
+     <button id="signIn" type="button">
+      Accedi
+     </button>
+     <button class="subtle" id="signUp" type="button">
+      Crea account
+     </button>
+     <p class="muted small">
+      Conferma l'email ricevuta prima di accedere. Usa una password personale, non quella del database.
+     </p>
+    </div>
+    <div hidden="" id="cloudLogged">
+     <p id="cloudWho">
+     </p>
+     <button class="subtle" id="syncRefresh" type="button">
+      🔄 Ricarica dal cloud
+     </button>
+     <button id="syncImport" type="button">
+      ⬆️ Importa film locali
+     </button>
+     <button class="danger" id="signOut" type="button">
+      Esci
+     </button>
+     <p class="muted small">
+      L'importazione dei film locali è volontaria. Esporta prima una copia JSON dalle Impostazioni.
+     </p>
+    </div>
+   </section>
+   <section id="listSection">
+    <div class="topnav" id="listTabs">
+     <button class="active" data-list="Max" type="button">
+      Max
+     </button>
+     <button data-list="LoRe" type="button">
+      LoRe
+     </button>
+     <button data-list="Family" type="button">
+      Family
+     </button>
+     <button data-list="all" type="button">
+      Tutte
+     </button>
+    </div>
+    <h2>
+     🎞️ Disponibili questo mese
+    </h2>
+    <div class="row">
+     <div>
+      <label for="filtroPeriodo">
+       Periodo
+      </label>
+      <select id="filtroPeriodo">
+       <option value="mese">
+        Questo mese: nuove disponibilità rilevate
+       </option>
+       <option value="settimana">
+        Questa settimana
+       </option>
+       <option value="disponibili">
+        Disponibili ora
+       </option>
+       <option value="tutti">
+        Tutti i film
+       </option>
+      </select>
+     </div>
+     <div>
+      <label for="filtroStato">
+       Stato
+      </label>
+      <select id="filtroStato">
+       <option value="attesa">
+        Da vedere
+       </option>
+       <option value="tutti">
+        Tutti
+       </option>
+       <option value="visti">
+        Visti / Acquisiti
+       </option>
+      </select>
+     </div>
+    </div>
+    <p class="muted small">
+     Le date del mese indicano il primo rilevamento della disponibilità, non necessariamente la data ufficiale di uscita digitale. I titoli senza storico potrebbero non comparire nel filtro mensile.
+    </p>
+    <p aria-live="polite" class="notice" id="status">
+     Caricamento catalogo...
+    </p>
+    <p id="conteggio">
+    </p>
+    <div id="elenco">
+    </div>
+   </section>
+   <section id="addSection">
+    <details id="addDetails">
+     <summary>
+      ➕ Cerca e aggiungi un film
+     </summary>
+     <p class="muted small" hidden="" id="configNotice">
+     </p>
+     <div class="row">
+      <div>
+       <label for="searchTitle">
+        Cerca il film su TMDB
+       </label>
+       <input id="searchTitle" placeholder="Es. The Batman"/>
+      </div>
+      <div style="align-self:end">
+       <button id="searchButton" type="button">
+        🔎 Cerca film
+       </button>
+      </div>
+     </div>
+     <p aria-live="polite" id="searchStatus">
+     </p>
+     <div id="searchResults">
+     </div>
+     <form id="filmForm">
+      <fieldset style="border:1px solid #654a75;border-radius:8px">
+       <legend>
+        Assegna alle liste
+       </legend>
+       <div class="checks">
+        <label>
+         <input checked="" name="lists" type="checkbox" value="Max"/>
+         Mine
+        </label>
+        <label>
+         <input name="lists" type="checkbox" value="LoRe"/>
+         LoRe
+        </label>
+        <label>
+         <input name="lists" type="checkbox" value="Family"/>
+         Family
+        </label>
+       </div>
+      </fieldset>
+      <label for="titolo">
+       Titolo
+      </label>
+      <input id="titolo" placeholder="Titolo del film" required=""/>
+      <div class="row">
+       <div>
+        <label for="data">
+         Data di uscita prevista (facoltativa)
+        </label>
+        <input id="data" type="date"/>
+       </div>
+       <input id="tmdbId" type="hidden"/>
+      </div>
+      <label for="note">
+       Note personali
+      </label>
+      <input id="note" placeholder="Trailer, informazioni..."/>
+      <button id="submitFilm" type="submit">
+       Aggiungi alla lista
+      </button>
+      <button class="subtle" hidden="" id="annulla" type="button">
+       Annulla modifica
+      </button>
+     </form>
+    </details>
+   </section>
+   <section>
+    <details>
+     <summary>
+      ⚙️ Impostazioni e copia di sicurezza
+     </summary>
+     <div style="padding:12px">
+      <p>
+       Esporta i film personali prima di cambiare dispositivo o cancellare i dati del browser.
+      </p>
+      <button id="esporta" type="button">
+       Esporta elenco JSON
+      </button>
+      <label for="importa">
+       Importa un elenco esportato
+      </label>
+      <input accept=".json,application/json" id="importa" type="file"/>
+     </div>
+    </details>
+   </section>
+   <div aria-labelledby="modalTitle" aria-modal="true" class="modal" id="filmModal" role="dialog">
+    <div class="modalbox">
+     <button class="subtle" id="closeModal" style="float:right" type="button">
+      ✕ Chiudi
+     </button>
+     <div id="modalContent">
+     </div>
+    </div>
+   </div>
+  </main>
+  <footer>
+   Informazioni cinematografiche: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Disponibilità: JustWatch tramite TMDB.
+  </footer>
+  <script src="config.js">
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js">
+  </script>
+  <script>
+'use strict';
+const KEY = 'myFilmTrackerV1';
+const $ = id => document.getElementById(id);
+let films = [];
+let catalog = [];
+let editing = null;
+let chosenPoster = '';
+let chosenOverview = '';
+let activeList = 'Max';
+const SUPABASE_URL = 'https://ozzwfuhcdlczdikvthkw.supabase.co/functions/v1/search-movies';
+const PUBLIC_KEY = (window.FILMAX_CONFIG?.supabasePublishableKey || '').trim();
+try {
+    const d = JSON.parse(localStorage.getItem(KEY) || '[]');
+    films = Array.isArray(d) ? d.map(f => ({...f, lists: (Array.isArray(f.lists) && f.lists.length ? f.lists : ['Max']).map(x => x === 'Mine' ? 'Max' : x)})) : [];
+}
+catch (e) {
+    $('status').textContent = 'Archivio locale non leggibile: non sovrascriverlo prima di averne recuperato una copia.';
+}
+$('searchButton').onclick = async () => { const query = $('searchTitle').value.trim(), key = PUBLIC_KEY; if (query.length < 2) {
+    $('searchStatus').textContent = 'Scrivi almeno due caratteri.';
+    return;
+} if (!key || key.includes('INCOLLA')) {
+    $('searchStatus').textContent = 'Configurazione pubblica Supabase mancante in config.js.';
+    return;
+} const area = $('searchResults'); area.replaceChildren(); $('searchStatus').textContent = 'Ricerca in corso...'; $('searchButton').disabled = true; try {
+    const r = await fetch(SUPABASE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': key }, body: JSON.stringify({ query }) });
+    const data = await r.json();
+    if (!r.ok)
+        throw Error(data.error || 'HTTP ' + r.status);
+    const items = Array.isArray(data.movies) ? data.movies : [];
+    $('searchStatus').textContent = items.length ? items.length + ' risultati. Seleziona il film corretto.' : 'Nessun risultato.';
+    items.forEach(m => { const row = el('div'); row.className = 'search-result'; if (m.poster) {
+        const img = el('img');
+        img.src = m.poster;
+        img.alt = 'Locandina';
+        row.append(img);
+    } const desc = el('div'); desc.append(el('strong', m.title || 'Senza titolo'), el('small', m.releaseDate || 'Data non disponibile')); const b = el('button', 'Seleziona'); b.type = 'button'; b.onclick = () => { $('titolo').value = m.title || ''; $('data').value = m.releaseDate || ''; $('tmdbId').value = m.tmdbId || ''; chosenPoster = m.poster || ''; chosenOverview = m.overview || ''; area.replaceChildren(); $('searchStatus').textContent = 'Film selezionato: ' + m.title + ' (ID acquisito automaticamente).'; $('titolo').focus(); }; row.append(desc, b); area.append(row); });
+}
+catch (e) {
+    $('searchStatus').textContent = 'Ricerca non riuscita: ' + e.message;
+}
+finally {
+    $('searchButton').disabled = false;
+} };
+const LOCAL_BACKUP = 'myFilmTrackerLocalBeforeCloud';
+let client = null, cloudUser = null, cloudRows = new Map(), writeQueue = Promise.resolve(), cloudWriteFailed = false;
+const uuidOk = x => typeof x === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x);
+const toRow = f => ({ id: uuidOk(f.id) ? f.id : crypto.randomUUID(), user_id: cloudUser.id, tmdb_id: f.tmdbId || null, title: f.titolo, release_date: f.data || null, poster: f.poster || null, overview: f.overview || null, notes: f.note || null, lists: listsOf(f), watched: !!f.visto, updated_at: new Date().toISOString() });
+const fromRow = r => ({ id: r.id, tmdbId: r.tmdb_id, titolo: r.title, data: r.release_date || '', poster: r.poster || '', overview: r.overview || '', note: r.notes || '', lists: (r.lists || ['Max']).map(x => x === 'Mine' ? 'Max' : x), visto: !!r.watched });
+const cloudStatus = text => $('cloudStatus').textContent = text;
+function save() {
+    localStorage.setItem(KEY, JSON.stringify(films));
+    if (!cloudUser)
+        return;
+    const current = new Map(films.map(f => [f.id, JSON.stringify(f)]));
+    const changed = films.filter(f => cloudRows.get(f.id) !== JSON.stringify(f));
+    const removed = [...cloudRows.keys()].filter(id => !current.has(id));
+    cloudRows = current;
+    writeQueue = writeQueue.then(async () => {
+        if (!changed.length && !removed.length)
+            return;
+        cloudStatus('Salvataggio nel cloud...');
+        try {
+            if (changed.length) {
+                const { error } = await client.from('personal_movies').upsert(changed.map(toRow), { onConflict: 'id' });
+                if (error)
+                    throw error;
+            }
+            if (removed.length) {
+                const { error } = await client.from('personal_movies').delete().eq('user_id', cloudUser.id).in('id', removed);
+                if (error)
+                    throw error;
+            }
+            cloudWriteFailed = false;
+            cloudStatus('✅ Archivio sincronizzato.');
+        }
+        catch (e) {
+            cloudWriteFailed = true;
+            cloudStatus('⚠️ Salvataggio non riuscito: ' + e.message + '. Conserva il backup locale e non ricaricare dal cloud.');
+        }
+    });
+}
+async function loadCloud() {
+    if (!cloudUser)
+        return;
+    await writeQueue;
+    if (cloudWriteFailed) {
+        cloudStatus('⚠️ Prima risolvi il salvataggio non riuscito. Non ricarico per proteggere i dati locali.');
+        return;
+    }
+    const { data, error } = await client.from('personal_movies').select('*').eq('user_id', cloudUser.id).order('created_at', { ascending: true });
+    if (error) {
+        cloudStatus('Errore lettura archivio: ' + error.message);
+        return;
+    }
+    films = (data || []).map(fromRow);
+    cloudRows = new Map(films.map(f => [f.id, JSON.stringify(f)]));
+    localStorage.setItem(KEY, JSON.stringify(films));
+    render();
+    cloudStatus('☁️ ' + films.length + ' film sincronizzati.');
+    $('syncImport').hidden = !JSON.parse(localStorage.getItem(LOCAL_BACKUP) || '[]').length;
+}
+async function setUser(user) {
+    if (user?.id === cloudUser?.id)
+        return;
+    cloudUser = user || null;
+    $('cloudLogin').hidden = !!user;
+    $('cloudLogged').hidden = !user;
+    $('cloudWho').textContent = user ? 'Accesso: ' + user.email : '';
+    $('cloudPanel').hidden = !!user;
+    $('accountBadge').hidden = !user;
+    if (user) {
+        $('accountTrigger').textContent = '👤 ' + (user.email?.split('@')[0] || 'Account');
+        $('accountIdentity').textContent = user.email || '';
+        $('accountActions').append($('cloudLogged'));
+        $('cloudLogged').hidden = false;
+        $('accountMenu').hidden = true;
+        $('accountTrigger').setAttribute('aria-expanded', 'false');
+    } else {
+        $('cloudPanel').append($('cloudLogged'));
+        $('accountMenu').hidden = true;
+        $('accountTrigger').setAttribute('aria-expanded', 'false');
+    }
+    if (user) {
+        if (!localStorage.getItem(LOCAL_BACKUP))
+            localStorage.setItem(LOCAL_BACKUP, JSON.stringify(films));
+        await loadCloud();
+    }
+    else {
+        cloudRows.clear();
+        cloudWriteFailed = false;
+        const old = JSON.parse(localStorage.getItem(LOCAL_BACKUP) || '[]');
+        films = Array.isArray(old) ? old : [];
+        localStorage.setItem(KEY, JSON.stringify(films));
+        render();
+        cloudStatus('Accedi per sincronizzare.');
+    }
+}
+function initializeCloud() {
+    if (!PUBLIC_KEY.startsWith('sb_publishable_')) {
+        cloudStatus('Configurazione mancante: inserisci una volta la Publishable Key in config.js su GitHub.');
+        $('configNotice').hidden = false;
+        $('configNotice').textContent = 'La ricerca automatica richiede la Publishable Key nel file config.js.';
+        return;
+    }
+    if (!window.supabase?.createClient) {
+        cloudStatus('Connessione a Supabase non disponibile.');
+        return;
+    }
+    client = window.supabase.createClient('https://ozzwfuhcdlczdikvthkw.supabase.co', PUBLIC_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    client.auth.onAuthStateChange((_event, session) => setTimeout(() => setUser(session?.user || null), 0));
+    client.auth.getSession().then(({ data, error }) => { if (error)
+        cloudStatus(error.message);
+    else
+        setUser(data?.session?.user || null); });
+}
+$('signIn').onclick = async () => { if (!client)
+    return; const { error } = await client.auth.signInWithPassword({ email: $('cloudEmail').value.trim(), password: $('cloudPassword').value }); if (error)
+    cloudStatus('Accesso: ' + error.message); };
+$('signUp').onclick = async () => { if (!client)
+    return; const { error } = await client.auth.signUp({ email: $('cloudEmail').value.trim(), password: $('cloudPassword').value, options: { emailRedirectTo: 'https://jackomaster.github.io/my-film-tracker/' } }); cloudStatus(error ? 'Registrazione: ' + error.message : 'Controlla la tua email, conferma e poi accedi.'); };
+$('signOut').onclick = async () => { if (!client)
+    return; await writeQueue; const { error } = await client.auth.signOut(); if (error)
+    cloudStatus(error.message);
+else
+    await setUser(null); };
+$('syncRefresh').onclick = loadCloud;
+$('syncImport').onclick = async () => {
+    if (!cloudUser)
+        return;
+    let local;
+    try {
+        local = JSON.parse(localStorage.getItem(LOCAL_BACKUP) || '[]');
+    }
+    catch {
+        alert('Backup locale non leggibile.');
+        return;
+    }
+    if (!Array.isArray(local) || !local.length) {
+        alert('Nessun film locale da importare.');
+        return;
+    }
+    if (!confirm('Importare ' + local.length + ' film locali? Non verranno cancellati i film nel cloud.'))
+        return;
+    const ids = new Set(films.map(f => f.id));
+    const extra = local.filter(f => !ids.has(f.id)).map(f => ({ ...f, id: uuidOk(f.id) ? f.id : crypto.randomUUID() }));
+    if (!extra.length) {
+        alert('Film locali già presenti.');
+        return;
+    }
+    films.push(...extra);
+    save();
+    render();
+    await writeQueue;
+    if (!cloudWriteFailed) {
+        localStorage.removeItem(LOCAL_BACKUP);
+        $('syncImport').hidden = true;
+        alert('Importazione riuscita. Prova ora da un altro dispositivo.');
+    }
+};
+const el = (tag, text) => { const x = document.createElement(tag); if (text !== undefined)
+    x.textContent = text; return x; };
+const localDate = s => { if (!s)
+    return null; const a = s.split('-').map(Number); if (a.length !== 3 || a.some(n => !Number.isFinite(n)))
+    return null; return new Date(a[0], a[1] - 1, a[2]); };
+const format = s => { const d = localDate(s); return d && !isNaN(d) ? d.toLocaleDateString('it-IT') : 'Da definire'; };
+const listsOf = f => [...new Set((Array.isArray(f.lists) && f.lists.length ? f.lists : ['Max']).map(x => x === 'Mine' ? 'Max' : x))];
+const getMovie = f => catalog.find(m => Number(m.tmdbId) === Number(f.tmdbId) && f.tmdbId) || null;
+const offers = m => { if (!m || !m.availability)
+    return []; const labels = { flatrate: 'Abbonamento', free: 'Gratuito', ads: 'Con pubblicità', rent: 'Noleggio', buy: 'Acquisto digitale' }; return Object.entries(labels).flatMap(([k, label]) => (Array.isArray(m.availability[k]) ? m.availability[k] : []).map(p => label + ': ' + p)); };
+const history = m => Array.isArray(m?.availabilityHistory) ? m.availabilityHistory : [];
+function inPeriod(m) { const mode = $('filtroPeriodo').value; if (mode === 'tutti')
+    return true; const now = new Date(); now.setHours(0, 0, 0, 0); const monday = new Date(now); monday.setDate(now.getDate() - (now.getDay() + 6) % 7); return history(m).some(h => { const d = localDate(h.detectedOn); if (!d)
+    return false; if (mode === 'mese')
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); const end = new Date(monday); end.setDate(monday.getDate() + 7); return d >= monday && d < end; }); }
+function openDetails(f, m) { const box = $('modalContent'); box.replaceChildren(); const pic = m?.poster || f.poster; if (pic) {
+    const im = el('img');
+    im.src = pic;
+    im.alt = 'Locandina';
+    box.append(im);
+} const h = el('h2', f.titolo); h.id = 'modalTitle'; box.append(h, el('p', 'Uscita cinema: ' + format(m?.releaseDate || f.data)), el('h3', 'Trama'), el('p', f.overview || m?.overview || 'Descrizione non disponibile per questo film.')); const avail = offers(m); box.append(el('h3', 'Disponibilità in Italia'), el('p', avail.length ? avail.join(' · ') : 'Non ancora rilevata nel catalogo.'), el('h3', 'Note personali'), el('p', f.note || 'Nessuna nota')); $('filmModal').classList.add('open'); }
+$('closeModal').onclick = () => $('filmModal').classList.remove('open');
+$('filmModal').onclick = e => { if (e.target === $('filmModal'))
+    $('closeModal').click(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape')
+    $('closeModal').click(); });
+document.querySelectorAll('#listTabs button').forEach(b => b.onclick = () => { activeList = b.dataset.list; document.querySelectorAll('#listTabs button').forEach(x => x.classList.toggle('active', x === b)); render(); });
+function render() { const list = $('elenco'); list.replaceChildren(); const mode = $('filtroStato').value, period = $('filtroPeriodo').value; const selected = films.filter(f => { const m = getMovie(f); const matchList = activeList === 'all' || listsOf(f).includes(activeList); const matchState = mode === 'tutti' || mode === 'attesa' && !f.visto || mode === 'visti' && f.visto; const matchPeriod = period === 'tutti' || period === 'disponibili' && offers(m).length > 0 || period !== 'disponibili' && inPeriod(m); return matchList && matchState && matchPeriod; }); $('conteggio').textContent = selected.length + ' film visualizzati'; if (!selected.length) {
+    list.append(el('p', 'Nessun film corrisponde ai filtri selezionati. Puoi scegliere “Tutti i film” per vedere anche quelli senza una disponibilità digitale rilevata.'));
+    return;
+} selected.forEach(f => { const m = getMovie(f), card = el('article'), info = el('div'); card.className = 'card'; info.className = 'info'; const poster = m?.poster || f.poster; if (poster) {
+    const img = el('img');
+    img.className = 'poster';
+    img.src = poster;
+    img.alt = 'Locandina di ' + f.titolo;
+    img.loading = 'lazy';
+    card.append(img);
+}
+else {
+    const placeholder = el('div', '🎞️');
+    placeholder.className = 'poster';
+    placeholder.style.display = 'grid';
+    placeholder.style.placeItems = 'center';
+    card.append(placeholder);
+} info.append(el('h3', f.titolo), el('p', '📅 Uscita cinema: ' + format(m?.releaseDate || f.data)), el('p', f.visto ? '✅ Visto / Acquisito' : '🔴 Da vedere')); const availability = offers(m); info.append(el('p', availability.length ? '📺 ' + availability.join(' · ') : '📺 Disponibilità digitale non rilevata')); const historyDates = history(m).map(x => x.detectedOn).filter(Boolean).sort(); if (historyDates.length)
+    info.append(el('p', 'Prima disponibilità rilevata: ' + format(historyDates[0]))); listsOf(f).forEach(x => { const tag = el('span', x); tag.className = 'chip'; info.append(tag); }); const actions = el('div'); actions.className = 'actions'; const details = el('button', '📖 Dettagli'); details.type = 'button'; details.onclick = () => openDetails(f, m); const edit = el('button', '✏️ Modifica'); edit.type = 'button'; edit.className = 'subtle'; edit.onclick = () => { editing = f.id; $('titolo').value = f.titolo; $('data').value = f.data || ''; $('note').value = f.note || ''; $('tmdbId').value = f.tmdbId || ''; chosenPoster = f.poster || ''; chosenOverview = f.overview || ''; document.querySelectorAll('input[name="lists"]').forEach(c => c.checked = listsOf(f).includes(c.value)); $('submitFilm').textContent = 'Salva modifiche'; $('annulla').hidden = false; $('addDetails').open = true; $('addSection').scrollIntoView({ behavior: 'smooth' }); }; const done = el('button', f.visto ? 'Ripristina' : '✅ Visto / Acquisito'); done.type = 'button'; done.className = 'good'; done.onclick = () => { f.visto = !f.visto; save(); render(); }; const del = el('button', '🗑️ Elimina'); del.type = 'button'; del.className = 'danger'; del.onclick = () => { if (!confirm('Eliminare definitivamente questo film?'))
+    return; films = films.filter(x => x.id !== f.id); save(); render(); }; actions.append(details, edit, done, del); info.append(actions); card.append(info); list.append(card); }); }
+function resetForm() { editing = null; chosenPoster = ''; chosenOverview = ''; $('filmForm').reset(); $('submitFilm').textContent = 'Aggiungi alla lista'; $('annulla').hidden = true; }
+$('filmForm').addEventListener('submit', e => { e.preventDefault(); const title = $('titolo').value.trim(); if (!title)
+    return; const id = $('tmdbId').value.trim(); const data = { titolo: title, data: $('data').value, note: $('note').value.trim(), tmdbId: id ? Number(id) : null, poster: chosenPoster, overview: chosenOverview, lists: Array.from(document.querySelectorAll('input[name="lists"]:checked')).map(x => x.value) }; if (!data.lists.length) {
+    alert('Seleziona almeno una lista.');
+    return;
+} if (editing) {
+    const f = films.find(x => x.id === editing);
+    if (f)
+        Object.assign(f, data);
+}
+else
+    films.push({ id: crypto.randomUUID(), visto: false, ...data }); save(); resetForm(); render(); });
+$('annulla').onclick = resetForm;
+$('filtroStato').onchange = render;
+$('filtroPeriodo').onchange = () => { const labels = { mese: 'Disponibili questo mese', settimana: 'Disponibili questa settimana', disponibili: 'Disponibili ora', tutti: 'Tutti i film' }; document.querySelector('#listSection h2').textContent = '🎞️ ' + labels[$('filtroPeriodo').value]; render(); };
+$('esporta').onclick = () => { const blob = new Blob([JSON.stringify({ version: 2, movies: films }, null, 2)], { type: 'application/json' }); const a = el('a'); a.href = URL.createObjectURL(blob); a.download = 'my-film-tracker-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+$('importa').onchange = async (e) => { const file = e.target.files[0]; if (!file)
+    return; try {
+    const data = JSON.parse(await file.text());
+    const items = Array.isArray(data) ? data : data.movies;
+    if (!Array.isArray(items) || items.some(x => !x || typeof x.titolo !== 'string'))
+        throw Error('Formato non valido');
+    if (!confirm('Sostituire la lista attuale con ' + items.length + ' film importati?'))
+        return;
+    films = items.map(x => ({ ...x, id: x.id || crypto.randomUUID(), visto: !!x.visto, lists: (Array.isArray(x.lists) && x.lists.length ? x.lists : ['Max']).map(v => v === 'Mine' ? 'Max' : v) }));
+    save();
+    render();
+    alert('Importazione completata');
+}
+catch (err) {
+    alert('Importazione non riuscita: ' + err.message);
+}
+finally {
+    e.target.value = '';
+} };
+async function loadCatalog() { try {
+    const r = await fetch('films.json?ts=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok)
+        throw Error('HTTP ' + r.status);
+    const data = await r.json();
+    catalog = Array.isArray(data.movies) ? data.movies : [];
+    $('status').textContent = catalog.length ? 'Catalogo aggiornato: ' + (data.lastUpdated || 'data non indicata') + ' · ' + catalog.length + ' film' : 'Catalogo TMDB ancora vuoto: le disponibilità automatiche non sono attive per i tuoi titoli.';
+}
+catch (e) {
+    $('status').textContent = 'Catalogo non disponibile. La lista personale rimane utilizzabile.';
+} render(); }
+render();
+loadCatalog();
+/* Parallasse: il fondale si ingrandisce, titolo e firma rimangono leggibili. */
+(() => {
+  const hero = document.querySelector('.cinema-header');
+  if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let pending = false;
+  function update() {
+    const scrolled = Math.max(0, -hero.getBoundingClientRect().top);
+    const progress = Math.min(1, scrolled / Math.max(1, hero.offsetHeight));
+    const mobile = window.matchMedia('(max-width: 600px)').matches;
+    const zoom = 1 + progress * (mobile ? 0.48 : 0.26);
+    const titleDown = progress * (mobile ? 2 : 8);
+    hero.style.setProperty('--background-zoom', zoom.toFixed(4));
+    hero.style.setProperty('--title-shift', titleDown.toFixed(1) + 'px');
+    pending = false;
+  }
+  window.addEventListener('scroll', () => {
+    if (!pending) { pending = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+  $('accountTrigger').addEventListener('click', () => {
+      const opened = $('accountMenu').hidden;
+      $('accountMenu').hidden = !opened;
+      $('accountTrigger').setAttribute('aria-expanded', String(opened));
+  });
+  document.addEventListener('click', e => {
+      if (!$('accountBadge').contains(e.target)) {
+          $('accountMenu').hidden = true;
+          $('accountTrigger').setAttribute('aria-expanded', 'false');
+      }
+  });
+  const accountStatusObserver = new MutationObserver(() => {
+      $('accountSyncStatus').textContent = $('cloudStatus').textContent;
+  });
+  accountStatusObserver.observe($('cloudStatus'), {childList:true, characterData:true, subtree:true});
+  initializeCloud();
+
+</script>
+ </body>
+</html>
