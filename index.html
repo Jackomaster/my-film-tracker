@@ -254,7 +254,7 @@ details>summary {
 .cinema-header {
   position: relative;
   width: 100%;
-  height: clamp(190px, 39.73vw, 520px);
+  height: clamp(260px, 45vw, 650px);
   overflow: hidden;
   background: #10091b;
   border-bottom: 3px solid #a51d36;
@@ -283,7 +283,7 @@ details>summary {
   will-change: transform;
 }
 @media (max-width: 600px) {
-  .cinema-header { height: clamp(150px, 39.73vw, 250px); }
+  .cinema-header { height: clamp(240px, 65vw, 380px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .cinema-background, .cinema-title { transform: none !important; }
@@ -293,7 +293,7 @@ details>summary {
  <body>
   <header aria-label="Filmax Tracker" class="cinema-header">
    <img alt="" aria-hidden="true" class="cinema-background" src="cinema-background.png"/>
-   <img alt="Filmax Tracker, firma originale Max" class="cinema-title" src="cinema-title.png"/>
+   <img alt="Filmax Tracker, firma originale Max" class="cinema-title" src="cinema-title-clean.png"/>
   </header>
   <main>
    <section id="cloudPanel">
@@ -808,8 +808,8 @@ loadCatalog();
     const scrolled = Math.max(0, -hero.getBoundingClientRect().top);
     const progress = Math.min(1, scrolled / Math.max(1, hero.offsetHeight));
     const mobile = window.matchMedia('(max-width: 600px)').matches;
-    const zoom = 1 + progress * (mobile ? 0.15 : 0.26);
-    const titleDown = progress * (mobile ? 3 : 8);
+    const zoom = 1 + progress * (mobile ? 0.48 : 0.26);
+    const titleDown = progress * (mobile ? 2 : 8);
     hero.style.setProperty('--background-zoom', zoom.toFixed(4));
     hero.style.setProperty('--title-shift', titleDown.toFixed(1) + 'px');
     pending = false;
