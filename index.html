@@ -1039,6 +1039,27 @@ loadCatalog();
         },()=>{$('cinemaInfo').textContent='Posizione non autorizzata. Inserisci la città manualmente.';},{timeout:10000});
     };
     loadShowtimes();
+    // Aggiornamento prudente al ritorno sull'app, senza interrompere modifiche.
+    let lastFamilyRefresh = 0;
+    let refreshPending = false;
+    async function refreshFamilyOnReturn() {
+        if (refreshPending || !cloudUser || !familyId || cloudWriteFailed) return;
+        if (document.visibilityState !== 'visible') return;
+        if (editing || $('filmModal').classList.contains('open') || $('addDetails').open) return;
+        if (Date.now() - lastFamilyRefresh < 12000) return;
+        refreshPending = true;
+        try {
+            await writeQueue;
+            if (!cloudWriteFailed && cloudUser && familyId) {
+                await loadCloud();
+                lastFamilyRefresh = Date.now();
+            }
+        } finally { refreshPending = false; }
+    }
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') refreshFamilyOnReturn();
+    });
+    window.addEventListener('focus', refreshFamilyOnReturn);
   initializeCloud();
 
 </script>
