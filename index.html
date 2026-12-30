@@ -293,7 +293,7 @@ details>summary {
   #cloudPanel[hidden], #accountBadge[hidden], #accountMenu[hidden] { display:none !important; }
   .cinema-header { overflow:visible; }
   .cinema-background, .cinema-title { clip-path: inset(0); }
-  .account-widget { position:absolute; z-index:5; left:max(12px, calc((100% - 1100px) / 2 + 22px)); top:clamp(12px,2vw,28px); }
+  .account-widget { position:absolute; z-index:5; left:max(12px, calc(50% - 528px)); top:clamp(12px,2vw,28px); }
   .account-trigger { max-width:min(240px,75vw); margin:0; padding:8px 13px; border:1px solid #e36a92;
     background:rgba(25,10,37,.92); color:#fff; box-shadow:0 4px 16px #0009;
     text-overflow:ellipsis; white-space:nowrap; overflow:hidden; font-weight:bold; }
@@ -303,6 +303,16 @@ details>summary {
   .account-menu p { overflow-wrap:anywhere; margin:5px 0 10px; }
   .account-menu button { font-size:13px; }
   @media(max-width:600px) { .account-trigger { font-size:13px; padding:7px 10px; } }
+
+/* Finestre responsive, sempre contenute nello schermo. */
+.modal { padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); overflow-y:auto; align-items:center; }
+.modalbox { width:min(680px,100%); max-width:100%; max-height:calc(100dvh - 24px); overflow-x:hidden; overflow-y:auto; overflow-wrap:anywhere; position:relative; padding:clamp(14px,3vw,22px); }
+.modalbox img { max-width:100%; }
+.modalbox #closeModal { float:none !important; display:block; margin:0 0 14px auto; position:sticky; top:0; z-index:2; }
+.modalbox h2,.modalbox p { overflow-wrap:anywhere; }
+.poster { cursor:zoom-in; }
+.poster-view { display:block; width:auto !important; max-width:100%; max-height:calc(100dvh - 140px); height:auto; object-fit:contain; margin:12px auto !important; float:none !important; }
+@media(max-width:600px) { .modalbox { max-height:calc(100dvh - 20px); } .modalbox img:not(.poster-view) { width:85px; } }
 </style>
  </head>
  <body>
@@ -347,6 +357,7 @@ details>summary {
      <button class="subtle" id="signUp" type="button">
       Crea account
      </button>
+     <button class="subtle" id="forgotPassword" type="button">Hai dimenticato la password?</button>
      <p class="muted small">
       Conferma l'email ricevuta prima di accedere. Usa una password personale, non quella del database.
      </p>
@@ -502,6 +513,17 @@ details>summary {
        Annulla modifica
       </button>
      </form>
+    </details>
+   </section>
+   <section id="cinemaSection">
+    <details>
+     <summary>🎟️ Questa settimana al cinema...</summary>
+     <p class="muted small">Consulta la programmazione aggiornata delle sale nella città scelta. Gli orari si aprono sul sito esterno.</p>
+     <label for="cinemaCity">Città</label>
+     <input id="cinemaCity" value="Napoli" placeholder="Es. Napoli, Roma, Milano"/>
+     <button id="cinemaFind" type="button">🔎 Cerca programmazione</button>
+     <button id="cinemaNear" class="subtle" type="button">📍 Cinema vicino a me</button>
+     <p id="cinemaInfo" class="muted small" aria-live="polite"></p>
     </details>
    </section>
    <section>
@@ -691,7 +713,21 @@ function initializeCloud() {
         return;
     }
     client = window.supabase.createClient('https://ozzwfuhcdlczdikvthkw.supabase.co', PUBLIC_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-    client.auth.onAuthStateChange((_event, session) => setTimeout(() => setUser(session?.user || null), 0));
+    client.auth.onAuthStateChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY') {
+            setTimeout(async () => {
+                const password = prompt('Filmax Tracker: inserisci la nuova password (almeno 8 caratteri):');
+                if (password === null) return;
+                if (password.length < 8) { alert('La password deve contenere almeno 8 caratteri.'); return; }
+                const confirmation = prompt('Ripeti la nuova password:');
+                if (confirmation !== password) { alert('Le password non coincidono.'); return; }
+                const { error } = await client.auth.updateUser({ password });
+                if (error) alert('Cambio password non riuscito: ' + error.message);
+                else alert('Password aggiornata! Ora puoi utilizzare Filmax Tracker.');
+            }, 0);
+        }
+        setTimeout(() => setUser(session?.user || null), 0);
+    });
     client.auth.getSession().then(({ data, error }) => { if (error)
         cloudStatus(error.message);
     else
@@ -702,6 +738,19 @@ $('signIn').onclick = async () => { if (!client)
     cloudStatus('Accesso: ' + error.message); };
 $('signUp').onclick = async () => { if (!client)
     return; const { error } = await client.auth.signUp({ email: $('cloudEmail').value.trim(), password: $('cloudPassword').value, options: { emailRedirectTo: 'https://jackomaster.github.io/my-film-tracker/' } }); cloudStatus(error ? 'Registrazione: ' + error.message : 'Controlla la tua email, conferma e poi accedi.'); };
+$('forgotPassword').onclick = async () => {
+    if (!client) { cloudStatus('Connessione a Supabase non disponibile.'); return; }
+    const email = $('cloudEmail').value.trim();
+    if (!email) { cloudStatus('Inserisci prima il tuo indirizzo email.'); $('cloudEmail').focus(); return; }
+    $('forgotPassword').disabled = true;
+    try {
+        const { error } = await client.auth.resetPasswordForEmail(email, {
+            redirectTo: 'https://jackomaster.github.io/my-film-tracker/'
+        });
+        cloudStatus(error ? 'Recupero password: ' + error.message : 'Se l’indirizzo è registrato e abilitato, riceverai un link per cambiare password. Controlla anche lo spam.');
+    } catch (e) { cloudStatus('Recupero password: ' + e.message); }
+    finally { $('forgotPassword').disabled = false; }
+};
 $('signOut').onclick = async () => { if (!client)
     return; await writeQueue; const { error } = await client.auth.signOut(); if (error)
     cloudStatus(error.message);
@@ -756,10 +805,18 @@ function inPeriod(m) { const mode = $('filtroPeriodo').value; if (mode === 'tutt
     return true; const now = new Date(); now.setHours(0, 0, 0, 0); const monday = new Date(now); monday.setDate(now.getDate() - (now.getDay() + 6) % 7); return history(m).some(h => { const d = localDate(h.detectedOn); if (!d)
     return false; if (mode === 'mese')
     return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); const end = new Date(monday); end.setDate(monday.getDate() + 7); return d >= monday && d < end; }); }
+function openPoster(src, title) {
+    const box = $('modalContent'); box.replaceChildren();
+    const heading = el('h2', 'Locandina: ' + title); heading.id = 'modalTitle';
+    const image = el('img'); image.src = src; image.alt = 'Locandina di ' + title; image.className = 'poster-view';
+    box.append(heading, image);
+    $('filmModal').classList.add('open');
+}
 function openDetails(f, m) { const box = $('modalContent'); box.replaceChildren(); const pic = m?.poster || f.poster; if (pic) {
     const im = el('img');
     im.src = pic;
     im.alt = 'Locandina';
+    im.style.cursor = 'zoom-in'; im.onclick = () => openPoster(pic, f.titolo);
     box.append(im);
 } const h = el('h2', f.titolo); h.id = 'modalTitle'; box.append(h, el('p', 'Uscita cinema: ' + format(m?.releaseDate || f.data)), el('h3', 'Trama'), el('p', f.overview || m?.overview || 'Descrizione non disponibile per questo film.')); const avail = offers(m); box.append(el('h3', 'Disponibilità in Italia'), el('p', avail.length ? avail.join(' · ') : 'Non ancora rilevata nel catalogo.'), el('h3', 'Note personali'), el('p', f.note || 'Nessuna nota')); $('filmModal').classList.add('open'); }
 $('closeModal').onclick = () => $('filmModal').classList.remove('open');
@@ -777,6 +834,9 @@ function render() { const list = $('elenco'); list.replaceChildren(); const mode
     img.src = poster;
     img.alt = 'Locandina di ' + f.titolo;
     img.loading = 'lazy';
+    img.tabIndex = 0; img.setAttribute('role','button'); img.setAttribute('aria-label','Apri locandina di ' + f.titolo);
+    img.onclick = () => openPoster(poster, f.titolo);
+    img.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPoster(poster, f.titolo); } };
     card.append(img);
 }
 else {
@@ -872,6 +932,22 @@ loadCatalog();
       $('accountSyncStatus').textContent = $('cloudStatus').textContent;
   });
   accountStatusObserver.observe($('cloudStatus'), {childList:true, characterData:true, subtree:true});
+  $('cinemaFind').onclick = () => {
+      const city = $('cinemaCity').value.trim();
+      if (!city) { $('cinemaInfo').textContent = 'Inserisci una città.'; return; }
+      const url = 'https://www.google.com/search?q=' + encodeURIComponent('cinema film orari programmazione questa settimana ' + city);
+      window.open(url, '_blank', 'noopener,noreferrer');
+      $('cinemaInfo').textContent = 'Programmazione aperta per ' + city + ' in una nuova scheda.';
+  };
+  $('cinemaNear').onclick = () => {
+      if (!navigator.geolocation) { $('cinemaInfo').textContent = 'Geolocalizzazione non disponibile.'; return; }
+      $('cinemaInfo').textContent = 'Richiesta posizione in corso...';
+      navigator.geolocation.getCurrentPosition(pos => {
+          const lat = pos.coords.latitude, lon = pos.coords.longitude;
+          window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('cinema vicino a ' + lat + ',' + lon), '_blank', 'noopener,noreferrer');
+          $('cinemaInfo').textContent = 'Ricerca cinema vicini aperta in una nuova scheda.';
+      }, () => { $('cinemaInfo').textContent = 'Posizione non autorizzata. Puoi cercare per città.'; }, {timeout:10000});
+  };
   initializeCloud();
 
 </script>
