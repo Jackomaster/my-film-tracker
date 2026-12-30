@@ -1,13 +1,14 @@
 <!DOCTYPE html>
+
 <html lang="it">
- <head>
-  <meta content="Made with AI" name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure"/>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width,initial-scale=1" name="viewport"/>
-  <title>
+<head>
+<meta content="Made with AI" name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure"/>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>
    My Film Tracker - Max
   </title>
-  <style>
+<style>
 
 * {
   box-sizing:border-box}
@@ -330,258 +331,255 @@ details>summary {
 .cinema-card .muted { font-size:13px; }
 @media(max-width:600px){.cinema-card img { width:62px; height:93px; }}
 </style>
- </head>
- <body>
-  <header aria-label="Filmax Tracker" class="cinema-header">
-   <div class="cinema-visual" aria-hidden="true">
-    <img alt="" class="cinema-background" src="cinema-background.png"/>
-    <img alt="" class="cinema-title" src="cinema-title-clean.png"/>
-   </div>
-      <div id="accountBadge" class="account-widget" hidden>
-        <button id="accountTrigger" class="account-trigger" type="button" aria-expanded="false" aria-controls="accountMenu">👤 Account</button>
-        <div id="accountMenu" class="account-menu" hidden>
-          <p id="accountIdentity"></p>
-          <p id="accountSyncStatus" class="small muted"></p>
-          <div id="accountActions"></div>
-        </div>
-      </div>
-  </header>
-  <main>
-   <section id="cloudPanel">
-    <h2>
+</head>
+<body>
+<header aria-label="Filmax Tracker" class="cinema-header">
+<div aria-hidden="true" class="cinema-visual">
+<img alt="" class="cinema-background" src="cinema-background.png"/>
+<img alt="" class="cinema-title" src="cinema-title-clean.png"/>
+</div>
+<div class="account-widget" hidden="" id="accountBadge">
+<button aria-controls="accountMenu" aria-expanded="false" class="account-trigger" id="accountTrigger" type="button">👤 Account</button>
+<div class="account-menu" hidden="" id="accountMenu">
+<p id="accountIdentity"></p>
+<p class="small muted" id="accountSyncStatus"></p>
+<div id="accountActions"></div>
+</div>
+</div>
+</header>
+<main>
+<section id="cloudPanel">
+<h2>
      ☁️ Archivio personale
     </h2>
-    <p aria-live="polite" class="muted" id="cloudStatus">
+<p aria-live="polite" class="muted" id="cloudStatus">
      Controllo accesso...
     </p>
-    <div id="cloudLogin">
-     <div class="row">
-      <div>
-       <label for="cloudEmail">
+<div id="cloudLogin">
+<div class="row">
+<div>
+<label for="cloudEmail">
         Email
        </label>
-       <input autocomplete="email" id="cloudEmail" type="email"/>
-      </div>
-      <div>
-       <label for="cloudPassword">
+<input autocomplete="email" id="cloudEmail" type="email"/>
+</div>
+<div>
+<label for="cloudPassword">
         Password personale
        </label>
-       <input autocomplete="current-password" id="cloudPassword" type="password"/>
-      </div>
-     </div>
-     <button id="signIn" type="button">
+<input autocomplete="current-password" id="cloudPassword" type="password"/>
+</div>
+</div>
+<button id="signIn" type="button">
       Accedi
      </button>
-     <button class="subtle" id="signUp" type="button">
+<button class="subtle" id="signUp" type="button">
       Crea account
      </button>
-     <button class="subtle" id="forgotPassword" type="button">Hai dimenticato la password?</button>
-     <p class="muted small">
+<button class="subtle" id="forgotPassword" type="button">Hai dimenticato la password?</button>
+<p class="muted small">
       Conferma l'email ricevuta prima di accedere. Usa una password personale, non quella del database.
      </p>
-    </div>
-    <div hidden="" id="cloudLogged">
-     <p id="cloudWho">
-     </p>
-     <button class="subtle" id="syncRefresh" type="button">
+</div>
+<div hidden="" id="cloudLogged">
+<p id="cloudWho">
+</p>
+<button class="subtle" id="syncRefresh" type="button">
       🔄 Ricarica dal cloud
      </button>
-     <button id="syncImport" type="button">
+<button id="syncImport" type="button">
       ⬆️ Importa film locali
      </button>
-     <button class="danger" id="signOut" type="button">
+<button class="danger" id="signOut" type="button">
       Esci
      </button>
-     <p class="muted small">
+<p class="muted small">
       L'importazione dei film locali è volontaria. Esporta prima una copia JSON dalle Impostazioni.
      </p>
-    </div>
-   </section>
-   <section id="listSection">
-    <div class="topnav" id="listTabs">
-     <button class="active" data-list="Max" type="button">
+</div>
+</section>
+<section id="listSection">
+<div class="topnav" id="listTabs">
+<button class="active" data-list="Max" type="button">
       Max
      </button>
-     <button data-list="LoRe" type="button">
+<button data-list="LoRe" type="button">
       LoRe
      </button>
-     <button data-list="Family" type="button">
+<button data-list="Family" type="button">
       Family
      </button>
-     <button data-list="all" type="button">
+<button data-list="all" type="button">
       Tutte
      </button>
-    </div>
-    <h2>
+<button data-list="old" type="button">OLD</button></div>
+<h2>
      🎞️ Disponibili questo mese
     </h2>
-    <div class="row">
-     <div>
-      <label for="filtroPeriodo">
+<div class="row">
+<label for="filtroTipo">Tipologia</label><select id="filtroTipo"><option value="all">Film e Serie TV</option><option value="movie">Film</option><option value="tv">Serie TV</option></select><div>
+<label for="filtroPeriodo">
        Periodo
       </label>
-      <select id="filtroPeriodo">
-       <option value="mese">
+<select id="filtroPeriodo">
+<option value="mese">
         Questo mese: nuove disponibilità rilevate
        </option>
-       <option value="settimana">
+<option value="settimana">
         Questa settimana
        </option>
-       <option value="disponibili">
+<option value="disponibili">
         Disponibili ora
        </option>
-       <option value="tutti">
+<option value="tutti">
         Tutti i film
        </option>
-      </select>
-     </div>
-     <div>
-      <label for="filtroStato">
+</select>
+</div>
+<div>
+<label for="filtroStato">
        Stato
       </label>
-      <select id="filtroStato">
-       <option value="attesa">
+<select id="filtroStato">
+<option value="attesa">
         Da vedere
        </option>
-       <option value="tutti">
+<option value="tutti">
         Tutti
        </option>
-       <option value="visti">
+<option value="visti">
         Visti / Acquisiti
        </option>
-      </select>
-     </div>
-    </div>
-    <p class="muted small">
+</select>
+</div>
+</div>
+<p class="muted small">
      Le date del mese indicano il primo rilevamento della disponibilità, non necessariamente la data ufficiale di uscita digitale. I titoli senza storico potrebbero non comparire nel filtro mensile.
     </p>
-    <p aria-live="polite" class="notice" id="status">
+<p aria-live="polite" class="notice" id="status">
      Caricamento catalogo...
     </p>
-    <p id="conteggio">
-    </p>
-    <div id="elenco">
-    </div>
-   </section>
-   <section id="addSection">
-    <details id="addDetails">
-     <summary>
+<p id="conteggio">
+</p>
+<div id="elenco">
+</div>
+</section>
+<section id="addSection">
+<details id="addDetails">
+<summary>
       ➕ Cerca e aggiungi un film
      </summary>
-     <p class="muted small" hidden="" id="configNotice">
-     </p>
-     <div class="row">
-      <div>
-       <label for="searchTitle">
+<p class="muted small" hidden="" id="configNotice">
+</p>
+<div class="row">
+<div>
+<label for="searchTitle">
         Cerca il film su TMDB
        </label>
-       <input id="searchTitle" placeholder="Es. The Batman"/>
-      </div>
-      <div style="align-self:end">
-       <button id="searchButton" type="button">
+<input id="searchTitle" placeholder="Es. The Batman"/>
+</div>
+<div style="align-self:end">
+<button id="searchButton" type="button">
         🔎 Cerca film
        </button>
-      </div>
-     </div>
-     <p aria-live="polite" id="searchStatus">
-     </p>
-     <div id="searchResults">
-     </div>
-     <form id="filmForm">
-      <fieldset style="border:1px solid #654a75;border-radius:8px">
-       <legend>
+</div>
+</div>
+<p aria-live="polite" id="searchStatus">
+</p>
+<div id="searchResults">
+</div>
+<form id="filmForm">
+<fieldset style="border:1px solid #654a75;border-radius:8px">
+<legend>
         Assegna alle liste
        </legend>
-       <div class="checks">
-        <label>
-         <input checked="" name="lists" type="checkbox" value="Max"/>
-         Mine
-        </label>
-        <label>
-         <input name="lists" type="checkbox" value="LoRe"/>
+<div class="checks">
+<label><input checked="" name="lists" type="checkbox" value="Max"/>Max</label>
+<label>
+<input name="lists" type="checkbox" value="LoRe"/>
          LoRe
         </label>
-        <label>
-         <input name="lists" type="checkbox" value="Family"/>
+<label>
+<input name="lists" type="checkbox" value="Family"/>
          Family
         </label>
-       </div>
-      </fieldset>
-      <label for="titolo">
+</div>
+</fieldset>
+<label for="titolo">
        Titolo
       </label>
-      <input id="titolo" placeholder="Titolo del film" required=""/>
-      <div class="row">
-       <div>
-        <label for="data">
+<label for="mediaType">Tipologia</label><select id="mediaType"><option value="movie">Film</option><option value="tv">Serie TV</option></select><label><input id="acquired" style="width:auto" type="checkbox"/> Acquisito / Scaricato</label><input id="titolo" placeholder="Titolo del film" required=""/>
+<div class="row">
+<div>
+<label for="data">
          Data di uscita prevista (facoltativa)
         </label>
-        <input id="data" type="date"/>
-       </div>
-       <input id="tmdbId" type="hidden"/>
-      </div>
-      <label for="note">
+<input id="data" type="date"/>
+</div>
+<input id="tmdbId" type="hidden"/>
+</div>
+<label for="note">
        Note personali
       </label>
-      <input id="note" placeholder="Trailer, informazioni..."/>
-      <button id="submitFilm" type="submit">
+<input id="note" placeholder="Trailer, informazioni..."/>
+<button id="submitFilm" type="submit">
        Aggiungi alla lista
       </button>
-      <button class="subtle" hidden="" id="annulla" type="button">
+<button class="subtle" hidden="" id="annulla" type="button">
        Annulla modifica
       </button>
-     </form>
-    </details>
-   </section>
-   <section id="cinemaSection">
-    <details id="cinemaDetails">
-     <summary>🎟️ Questa settimana al cinema...</summary>
-     <p class="muted small">Film, cinema e orari vengono mostrati qui soltanto quando sono disponibili dati verificati della programmazione.</p>
-     <label for="cinemaCity">Città</label>
-     <input id="cinemaCity" value="Modena" placeholder="Inserisci una città" autocomplete="address-level2" />
-     <button id="cinemaFind" type="button">🔎 Mostra programmazione</button>
-     <button id="cinemaNear" class="subtle" type="button">📍 Usa la mia posizione</button>
-     <p id="cinemaInfo" class="muted small" aria-live="polite"></p>
-     <div id="cinemaResults" aria-live="polite"></div>
-    </details>
-   </section>
-   <section>
-    <details>
-     <summary>
+</form>
+</details>
+</section>
+<section id="cinemaSection">
+<details id="cinemaDetails">
+<summary>🎟️ Questa settimana al cinema...</summary>
+<p class="muted small">Film, cinema e orari vengono mostrati qui soltanto quando sono disponibili dati verificati della programmazione.</p>
+<label for="cinemaCity">Città</label>
+<input autocomplete="address-level2" id="cinemaCity" placeholder="Inserisci una città" value="Modena"/>
+<button id="cinemaFind" type="button">🔎 Mostra programmazione</button>
+<button class="subtle" id="cinemaNear" type="button">📍 Usa la mia posizione</button>
+<p aria-live="polite" class="muted small" id="cinemaInfo"></p>
+<div aria-live="polite" id="cinemaResults"></div>
+</details>
+</section>
+<section>
+<details>
+<summary>
       ⚙️ Impostazioni e copia di sicurezza
      </summary>
-     <div style="padding:12px">
-      <p>
+<div style="padding:12px">
+<p>
        Esporta i film personali prima di cambiare dispositivo o cancellare i dati del browser.
       </p>
-      <button id="esporta" type="button">
+<button id="esporta" type="button">
        Esporta elenco JSON
       </button>
-      <label for="importa">
+<label for="importa">
        Importa un elenco esportato
       </label>
-      <input accept=".json,application/json" id="importa" type="file"/>
-     </div>
-    </details>
-   </section>
-   <div aria-labelledby="modalTitle" aria-modal="true" class="modal" id="filmModal" role="dialog">
-    <div class="modalbox">
-     <button class="subtle" id="closeModal" style="float:right" type="button">
+<input accept=".json,application/json" id="importa" type="file"/>
+</div>
+</details>
+</section>
+<div aria-labelledby="modalTitle" aria-modal="true" class="modal" id="filmModal" role="dialog">
+<div class="modalbox">
+<button class="subtle" id="closeModal" style="float:right" type="button">
       ✕ Chiudi
      </button>
-     <div id="modalContent">
-     </div>
-    </div>
-   </div>
-  </main>
-  <footer>
+<div id="modalContent">
+</div>
+</div>
+</div>
+</main>
+<footer>
    Informazioni cinematografiche: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Disponibilità: JustWatch tramite TMDB.
   </footer>
-  <script src="config.js">
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js">
-  </script>
-  <script>
+<script src="config.js">
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js">
+</script>
+<script>
 'use strict';
 const KEY = 'myFilmTrackerV1';
 const $ = id => document.getElementById(id);
@@ -591,6 +589,7 @@ let editing = null;
 let chosenPoster = '';
 let chosenOverview = '';
 let activeList = 'Max';
+let familyId = null;
 const SUPABASE_URL = 'https://ozzwfuhcdlczdikvthkw.supabase.co/functions/v1/search-movies';
 const PUBLIC_KEY = (window.FILMAX_CONFIG?.supabasePublishableKey || '').trim();
 try {
@@ -629,12 +628,12 @@ finally {
 const LOCAL_BACKUP = 'myFilmTrackerLocalBeforeCloud';
 let client = null, cloudUser = null, cloudRows = new Map(), writeQueue = Promise.resolve(), cloudWriteFailed = false;
 const uuidOk = x => typeof x === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x);
-const toRow = f => ({ id: uuidOk(f.id) ? f.id : crypto.randomUUID(), user_id: cloudUser.id, tmdb_id: f.tmdbId || null, title: f.titolo, release_date: f.data || null, poster: f.poster || null, overview: f.overview || null, notes: f.note || null, lists: listsOf(f), watched: !!f.visto, updated_at: new Date().toISOString() });
-const fromRow = r => ({ id: r.id, tmdbId: r.tmdb_id, titolo: r.title, data: r.release_date || '', poster: r.poster || '', overview: r.overview || '', note: r.notes || '', lists: (r.lists || ['Max']).map(x => x === 'Mine' ? 'Max' : x), visto: !!r.watched });
+const toRow = f => ({ family_id: familyId, id: uuidOk(f.id) ? f.id : crypto.randomUUID(), user_id: cloudUser.id, tmdb_id: f.tmdbId || null, title: f.titolo, release_date: f.data || null, poster: f.poster || null, overview: f.overview || null, notes: f.note || null, lists: listsOf(f), watched: !!f.visto, media_type: f.mediaType || 'movie', acquired: !!f.acquired, updated_at: new Date().toISOString() });
+const fromRow = r => ({ id: r.id, tmdbId: r.tmdb_id, titolo: r.title, data: r.release_date || '', poster: r.poster || '', overview: r.overview || '', note: r.notes || '', lists: (r.lists || ['Max']).map(x => x === 'Mine' ? 'Max' : x), visto: !!r.watched, mediaType: r.media_type || 'movie', acquired: !!r.acquired });
 const cloudStatus = text => $('cloudStatus').textContent = text;
 function save() {
     localStorage.setItem(KEY, JSON.stringify(films));
-    if (!cloudUser)
+    if (!cloudUser || !familyId)
         return;
     const current = new Map(films.map(f => [f.id, JSON.stringify(f)]));
     const changed = films.filter(f => cloudRows.get(f.id) !== JSON.stringify(f));
@@ -651,7 +650,7 @@ function save() {
                     throw error;
             }
             if (removed.length) {
-                const { error } = await client.from('personal_movies').delete().eq('user_id', cloudUser.id).in('id', removed);
+                const { error } = await client.from('personal_movies').delete().eq('family_id', familyId).in('id', removed);
                 if (error)
                     throw error;
             }
@@ -665,14 +664,14 @@ function save() {
     });
 }
 async function loadCloud() {
-    if (!cloudUser)
+    if (!cloudUser || !familyId)
         return;
     await writeQueue;
     if (cloudWriteFailed) {
         cloudStatus('⚠️ Prima risolvi il salvataggio non riuscito. Non ricarico per proteggere i dati locali.');
         return;
     }
-    const { data, error } = await client.from('personal_movies').select('*').eq('user_id', cloudUser.id).order('created_at', { ascending: true });
+    const { data, error } = await client.from('personal_movies').select('*').eq('family_id', familyId).order('created_at', { ascending: true });
     if (error) {
         cloudStatus('Errore lettura archivio: ' + error.message);
         return;
@@ -708,9 +707,18 @@ async function setUser(user) {
     if (user) {
         if (!localStorage.getItem(LOCAL_BACKUP))
             localStorage.setItem(LOCAL_BACKUP, JSON.stringify(films));
-        await loadCloud();
+        try {
+            const {data: memberships,error: me}=await client.from('filmax_family_members').select('family_id').eq('user_id',user.id).limit(1);
+            if(me) throw me;
+            familyId=memberships?.[0]?.family_id || null;
+            if(!familyId){cloudStatus('Account non associato a Filmax Family.');return;}
+            const {data: profile}=await client.from('filmax_profiles').select('username').eq('user_id',user.id).maybeSingle();
+            if(profile?.username) $('accountTrigger').textContent='👤 '+profile.username;
+            await loadCloud();
+        } catch(e){cloudStatus('Archivio familiare: '+e.message);}
     }
     else {
+        familyId=null;
         cloudRows.clear();
         cloudWriteFailed = false;
         const old = JSON.parse(localStorage.getItem(LOCAL_BACKUP) || '[]');
@@ -844,7 +852,7 @@ $('filmModal').onclick = e => { if (e.target === $('filmModal'))
 document.addEventListener('keydown', e => { if (e.key === 'Escape')
     $('closeModal').click(); });
 document.querySelectorAll('#listTabs button').forEach(b => b.onclick = () => { activeList = b.dataset.list; document.querySelectorAll('#listTabs button').forEach(x => x.classList.toggle('active', x === b)); render(); });
-function render() { const list = $('elenco'); list.replaceChildren(); const mode = $('filtroStato').value, period = $('filtroPeriodo').value; const selected = films.filter(f => { const m = getMovie(f); const matchList = activeList === 'all' || listsOf(f).includes(activeList); const matchState = mode === 'tutti' || mode === 'attesa' && !f.visto || mode === 'visti' && f.visto; const matchPeriod = period === 'tutti' || period === 'disponibili' && offers(m).length > 0 || period !== 'disponibili' && inPeriod(m); return matchList && matchState && matchPeriod; }); $('conteggio').textContent = selected.length + ' film visualizzati'; if (!selected.length) {
+function render() { const list = $('elenco'); list.replaceChildren(); const mode = $('filtroStato').value, period = $('filtroPeriodo').value; const selected = films.filter(f => { const m = getMovie(f); const matchList = activeList === 'old' ? !!f.visto : !f.visto && (activeList === 'all' || listsOf(f).includes(activeList)); const matchState = activeList === 'old' || mode === 'tutti' || mode === 'attesa' && !f.visto || mode === 'visti' && f.visto; const matchPeriod = period === 'tutti' || period === 'disponibili' && offers(m).length > 0 || period !== 'disponibili' && inPeriod(m); return matchList && matchState && (activeList === 'old' || matchPeriod) && ($('filtroTipo').value === 'all' || (f.mediaType || 'movie') === $('filtroTipo').value); }); $('conteggio').textContent = selected.length + ' film visualizzati'; if (!selected.length) {
     list.append(el('p', 'Nessun film corrisponde ai filtri selezionati. Puoi scegliere “Tutti i film” per vedere anche quelli senza una disponibilità digitale rilevata.'));
     return;
 } selected.forEach(f => { const m = getMovie(f), card = el('article'), info = el('div'); card.className = 'card'; info.className = 'info'; const poster = m?.poster || f.poster; if (poster) {
@@ -864,12 +872,12 @@ else {
     placeholder.style.display = 'grid';
     placeholder.style.placeItems = 'center';
     card.append(placeholder);
-} info.append(el('h3', f.titolo), el('p', '📅 Uscita cinema: ' + format(m?.releaseDate || f.data)), el('p', f.visto ? '✅ Visto / Acquisito' : '🔴 Da vedere')); const availability = offers(m); info.append(el('p', availability.length ? '📺 ' + availability.join(' · ') : '📺 Disponibilità digitale non rilevata')); const historyDates = history(m).map(x => x.detectedOn).filter(Boolean).sort(); if (historyDates.length)
-    info.append(el('p', 'Prima disponibilità rilevata: ' + format(historyDates[0]))); listsOf(f).forEach(x => { const tag = el('span', x); tag.className = 'chip'; info.append(tag); }); const actions = el('div'); actions.className = 'actions'; const details = el('button', '📖 Dettagli'); details.type = 'button'; details.onclick = () => openDetails(f, m); const edit = el('button', '✏️ Modifica'); edit.type = 'button'; edit.className = 'subtle'; edit.onclick = () => { editing = f.id; $('titolo').value = f.titolo; $('data').value = f.data || ''; $('note').value = f.note || ''; $('tmdbId').value = f.tmdbId || ''; chosenPoster = f.poster || ''; chosenOverview = f.overview || ''; document.querySelectorAll('input[name="lists"]').forEach(c => c.checked = listsOf(f).includes(c.value)); $('submitFilm').textContent = 'Salva modifiche'; $('annulla').hidden = false; $('addDetails').open = true; $('addSection').scrollIntoView({ behavior: 'smooth' }); }; const done = el('button', f.visto ? 'Ripristina' : '✅ Visto / Acquisito'); done.type = 'button'; done.className = 'good'; done.onclick = () => { f.visto = !f.visto; save(); render(); }; const del = el('button', '🗑️ Elimina'); del.type = 'button'; del.className = 'danger'; del.onclick = () => { if (!confirm('Eliminare definitivamente questo film?'))
-    return; films = films.filter(x => x.id !== f.id); save(); render(); }; actions.append(details, edit, done, del); info.append(actions); card.append(info); list.append(card); }); }
+} info.append(el('h3', f.titolo), el('p', '📅 Uscita cinema: ' + format(m?.releaseDate || f.data)), el('p', f.visto ? '✅ Visto · OLD' : '🔴 Da vedere')); const availability = offers(m); if(f.acquired) info.append(el('p','🟢 Acquisito')); if(availability.length) info.append(el('p','🟢 Disponibile online')); info.append(el('p', availability.length ? '📺 ' + availability.join(' · ') : '📺 Disponibilità digitale non rilevata')); const historyDates = history(m).map(x => x.detectedOn).filter(Boolean).sort(); if (historyDates.length)
+    info.append(el('p', 'Prima disponibilità rilevata: ' + format(historyDates[0]))); listsOf(f).forEach(x => { const tag = el('span', x); tag.className = 'chip'; info.append(tag); }); const actions = el('div'); actions.className = 'actions'; const details = el('button', '📖 Dettagli'); details.type = 'button'; details.onclick = () => openDetails(f, m); const edit = el('button', '✏️ Modifica'); edit.type = 'button'; edit.className = 'subtle'; edit.onclick = () => { editing = f.id; $('titolo').value = f.titolo; $('data').value = f.data || ''; $('note').value = f.note || ''; $('tmdbId').value = f.tmdbId || ''; $('mediaType').value=f.mediaType || 'movie'; $('acquired').checked=!!f.acquired; chosenPoster = f.poster || ''; chosenOverview = f.overview || ''; document.querySelectorAll('input[name="lists"]').forEach(c => c.checked = listsOf(f).includes(c.value)); $('submitFilm').textContent = 'Salva modifiche'; $('annulla').hidden = false; $('addDetails').open = true; $('addSection').scrollIntoView({ behavior: 'smooth' }); }; const done = el('button', f.visto ? '↩️ Ripristina da OLD' : '✅ Visto'); done.type = 'button'; done.className = 'good'; done.onclick = () => { f.visto = !f.visto; save(); render(); }; const acq=el('button',f.acquired?'🟢 Acquisito ✓':'⬇️ Acquisito'); acq.type='button';acq.onclick=()=>{f.acquired=!f.acquired;save();render();}; const del = el('button', '🗑️ Elimina'); del.type = 'button'; del.className = 'danger'; del.onclick = () => { if (!confirm('Eliminare definitivamente questo film?'))
+    return; films = films.filter(x => x.id !== f.id); save(); render(); }; actions.append(details, edit, acq, done, del); info.append(actions); card.append(info); list.append(card); }); }
 function resetForm() { editing = null; chosenPoster = ''; chosenOverview = ''; $('filmForm').reset(); $('submitFilm').textContent = 'Aggiungi alla lista'; $('annulla').hidden = true; }
 $('filmForm').addEventListener('submit', e => { e.preventDefault(); const title = $('titolo').value.trim(); if (!title)
-    return; const id = $('tmdbId').value.trim(); const data = { titolo: title, data: $('data').value, note: $('note').value.trim(), tmdbId: id ? Number(id) : null, poster: chosenPoster, overview: chosenOverview, lists: Array.from(document.querySelectorAll('input[name="lists"]:checked')).map(x => x.value) }; if (!data.lists.length) {
+    return; const id = $('tmdbId').value.trim(); const data = { titolo: title, data: $('data').value, note: $('note').value.trim(), tmdbId: id ? Number(id) : null, poster: chosenPoster, overview: chosenOverview, lists: Array.from(document.querySelectorAll('input[name="lists"]:checked')).map(x => x.value), mediaType: $('mediaType').value, acquired: $('acquired').checked }; if (!data.lists.length) {
     alert('Seleziona almeno una lista.');
     return;
 } if (editing) {
@@ -881,6 +889,7 @@ else
     films.push({ id: crypto.randomUUID(), visto: false, ...data }); save(); resetForm(); render(); });
 $('annulla').onclick = resetForm;
 $('filtroStato').onchange = render;
+$('filtroTipo').onchange = render;
 $('filtroPeriodo').onchange = () => { const labels = { mese: 'Disponibili questo mese', settimana: 'Disponibili questa settimana', disponibili: 'Disponibili ora', tutti: 'Tutti i film' }; document.querySelector('#listSection h2').textContent = '🎞️ ' + labels[$('filtroPeriodo').value]; render(); };
 $('esporta').onclick = () => { const blob = new Blob([JSON.stringify({ version: 2, movies: films }, null, 2)], { type: 'application/json' }); const a = el('a'); a.href = URL.createObjectURL(blob); a.download = 'my-film-tracker-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
 $('importa').onchange = async (e) => { const file = e.target.files[0]; if (!file)
@@ -1020,5 +1029,5 @@ loadCatalog();
   initializeCloud();
 
 </script>
- </body>
+</body>
 </html>
