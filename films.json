@@ -2,7 +2,7 @@
   "version": 1,
   "country": "IT",
   "language": "it-IT",
-  "lastUpdated": "2026-12-30",
+  "lastUpdated": "2026-12-31",
   "movies": [
     {
       "tmdbId": 1297467,
@@ -17,7 +17,7 @@
         "rent": [],
         "buy": []
       },
-      "lastChecked": "2026-12-30"
+      "lastChecked": "2026-12-31"
     }
   ]
 }
